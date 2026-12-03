@@ -63,7 +63,8 @@ It is the crate's `[package] version`, or `--app-version`. A version inherited f
 
 ## Signing keys
 
-Every bundle carries an Ed25519 signature over its manifest.
+Every bundle carries an Ed25519 signature over its manifest, and, signed by a current `meroctl` (or mero-js from a seed), a post-quantum hybrid signature beside it (`signature.hybrid`, `ed25519+ml-dsa-65`) made from the same key file.
+Once a version of a package carries a hybrid signature, later versions signed by that key must carry one too.
 There are two kinds of key and the choice decides whether the bundle can leave your machine.
 
 | Signing method                   | What it means                                                                                                                                                                                      |
@@ -434,6 +435,8 @@ The staging object is deleted after the push.
 | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | Manifest carries a valid Ed25519 signature                                                                        | `400 invalid_signature`                        |
 | Signature block is present at all                                                                                 | `400 missing_signature`                        |
+| `signature.hybrid`, when present, verifies (both halves; its Ed25519 half is `signature.publicKey`)               | `400 invalid_signature`                        |
+| A key that signed an earlier version hybrid signs this one hybrid, under the same hybrid key                      | `403 hybrid_signature_required`                |
 | Not signed with the well-known development key                                                                    | `400 dev_signing_key`                          |
 | Signing key matches the package's signer. A key in `owners[]` is accepted too, but **do not use it**&nbsp;[^1]    | `403 not_owner`                                |
 | `package` and `appVersion` are present                                                                            | `400 invalid_manifest`                         |

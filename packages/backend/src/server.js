@@ -35,8 +35,24 @@ const {
   verifyManifest,
   getPublicKeyFromManifest,
   normalizeSignature,
+  hybridPin,
 } = require('./lib/verify');
 const { devSigningKeyRefusal } = require('./lib/dev-signing-key');
+
+/**
+ * A key that signed this package hybrid before must sign hybrid again
+ * (https://calimero-network.github.io/core/protocol/applications/#hybrid-publisher-signatures):
+ * throws the 403 otherwise, and stamps the pins on `manifest` as `_hybridKeys`.
+ */
+function stampHybridPin(latestManifest, manifest) {
+  const pin = hybridPin(latestManifest, manifest);
+  if (pin.refusal) {
+    throw { statusCode: pin.refusal.status, body: pin.refusal.body };
+  }
+  if (Object.keys(pin.hybridKeys).length > 0) {
+    manifest._hybridKeys = pin.hybridKeys;
+  }
+}
 const {
   isAllowedToPublish,
   resolvePublishPermission,
@@ -605,6 +621,12 @@ async function buildServer() {
         });
       }
 
+      // An edit is signed too: a pinned key signs it hybrid.
+      const pin = hybridPin(existing, incoming);
+      if (pin.refusal) {
+        return reply.code(pin.refusal.status).send(pin.refusal.body);
+      }
+
       const locked = lockedFieldChanges(incoming, existing);
       if (locked.length > 0) {
         return reply.code(400).send({
@@ -637,6 +659,9 @@ async function buildServer() {
         frontendAliases: incoming.frontendAliases ?? existing.frontendAliases,
         signature: incoming.signature,
       };
+      if (Object.keys(pin.hybridKeys).length > 0) {
+        updated._hybridKeys = pin.hybridKeys;
+      }
 
       await bundleStorage.storeBundleManifest(updated, /* overwrite= */ true);
 
@@ -889,6 +914,8 @@ async function buildServer() {
     // `_ownerKeys` is server-owned (it decides who may publish next); only the
     // ownership check below may set it.
     delete bundleManifest._ownerKeys;
+    // `_hybridKeys` too: the hybrid pin below decides it.
+    delete bundleManifest._hybridKeys;
     const versions = await bundleStorage.getBundleVersions(
       bundleManifest.package
     );
@@ -974,6 +1001,7 @@ async function buildServer() {
       }
       // An organization publish keeps the package's existing key set.
       if (permission.viaOrg) bundleManifest._ownerKeys = permission.ownerKeys;
+      stampHybridPin(manifestLatest, bundleManifest);
       // Reject if new version is not greater than latest
       const latest = latestVersion;
       const incoming = bundleManifest.appVersion;
@@ -990,11 +1018,14 @@ async function buildServer() {
           },
         };
       }
-    } else if (userEmail) {
-      // New package — public author is the username (or nothing); the email
-      // stays private in _ownerEmail for ownership checks.
-      if (displayAuthor) bundleManifest.metadata.author = displayAuthor;
-      bundleManifest.metadata._ownerEmail = userEmail;
+    } else {
+      stampHybridPin(null, bundleManifest);
+      if (userEmail) {
+        // New package — public author is the username (or nothing); the email
+        // stays private in _ownerEmail for ownership checks.
+        if (displayAuthor) bundleManifest.metadata.author = displayAuthor;
+        bundleManifest.metadata._ownerEmail = userEmail;
+      }
     }
     const badLinks = linkProblems(
       bundleManifest.links,

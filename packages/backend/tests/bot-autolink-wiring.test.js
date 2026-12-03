@@ -52,6 +52,7 @@ jest.mock('../src/lib/blob-store', () => ({
 
 // Signature verification is not what this test is about.
 jest.mock('../../../api/lib/verify', () => ({
+  hybridPin: jest.requireActual('../../../api/lib/verify').hybridPin,
   verifyManifest: jest.fn().mockResolvedValue(undefined),
   getPublicKeyFromManifest: jest.fn().mockReturnValue('mock-pubkey'),
   isAllowedOwner: jest.fn().mockReturnValue(true),

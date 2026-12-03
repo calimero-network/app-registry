@@ -105,6 +105,8 @@ Every manifest is verified using:
 
 A signature over the bare SHA-256 of the canonical bytes is refused.
 
+A manifest signed by a current `meroctl` also carries `signature.hybrid`, a post-quantum hybrid signature (`ed25519+ml-dsa-65`, from the same key) over SHA-256 of `calimero.bundle.manifest.v2\0` and the same canonical bytes. When it is present, both of its halves must verify and its Ed25519 half must be `signature.publicKey`. Once a key has published a version of a package with one, every later version (and edit) that key signs must carry one under the same hybrid key (`403 hybrid_signature_required`), so stripping it cannot downgrade the package; the pins ride along as the server-stamped `_hybridKeys`. See [Hybrid publisher signatures](https://calimero-network.github.io/core/protocol/applications/#hybrid-publisher-signatures).
+
 A node runs the same check again before it installs a bundle.
 
 ---

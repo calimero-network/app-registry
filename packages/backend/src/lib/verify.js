@@ -1,5 +1,6 @@
 // Use require in CJS (Jest/Node) to avoid dynamic import under Jest VM
 let ed25519;
+let mlDsa65;
 const crypto = require('crypto');
 const canonicalize = require('canonicalize');
 const multibase = require('multibase');
@@ -30,6 +31,34 @@ async function initEd25519() {
     }
   }
   return ed25519;
+}
+
+// Load @noble/post-quantum's ML-DSA-65, the post-quantum half of a hybrid
+// manifest signature; ESM-only, so loaded as @noble/ed25519 is.
+async function initMlDsa() {
+  if (!mlDsa65) {
+    let mod;
+    try {
+      mod =
+        typeof require !== 'undefined'
+          ? require('@noble/post-quantum/ml-dsa.js')
+          : await import('@noble/post-quantum/ml-dsa.js');
+    } catch (err) {
+      if (
+        err?.code !== 'ERR_REQUIRE_ESM' &&
+        err?.code !== 'ERR_REQUIRE_ASYNC_MODULE'
+      ) {
+        throw verifierUnavailable(err);
+      }
+      try {
+        mod = await import('@noble/post-quantum/ml-dsa.js');
+      } catch (importErr) {
+        throw verifierUnavailable(importErr);
+      }
+    }
+    mlDsa65 = mod.ml_dsa65;
+  }
+  return mlDsa65;
 }
 
 /**
@@ -292,11 +321,142 @@ const MANIFEST_SIGNING_DOMAIN = Buffer.from(
 );
 
 /**
+ * The hybrid signature `ed25519+ml-dsa-65` a manifest carries beside its
+ * Ed25519 one (`signature.hybrid`), as core's `calimero-bundle` writes it: one
+ * key seed makes both halves, and both sign
+ * SHA-256(MANIFEST_HYBRID_SIGNING_DOMAIN || canonical bytes). See
+ * https://calimero-network.github.io/core/protocol/applications/#hybrid-publisher-signatures
+ */
+const HYBRID_ALGORITHM = 'ed25519+ml-dsa-65';
+const HYBRID_PUBLIC_KEY_BYTES = 32 + 1952;
+const HYBRID_SIGNATURE_BYTES = 64 + 3309;
+const MANIFEST_HYBRID_SIGNING_DOMAIN = Buffer.from(
+  'calimero.bundle.manifest.v2\0',
+  'utf8'
+);
+
+/**
+ * Check `manifest.signature.hybrid` when there is one: its algorithm, a key
+ * whose Ed25519 half is `ed25519Key`, and both halves over the hybrid payload.
+ * Resolves with the hybrid public key (base64url), or null without one.
+ */
+async function verifyHybridSignature(manifest, canonicalBytes, ed25519Key) {
+  const hybrid = manifest.signature.hybrid;
+  if (hybrid === undefined) return null;
+  if (!hybrid || typeof hybrid !== 'object' || Array.isArray(hybrid)) {
+    throw new Error('Malformed hybrid signature');
+  }
+  if (hybrid.algorithm !== HYBRID_ALGORITHM) {
+    throw new Error('Unsupported hybrid signature algorithm');
+  }
+  const key = decodeStrictBase64url(
+    hybrid.publicKey,
+    HYBRID_PUBLIC_KEY_BYTES,
+    'hybrid public key'
+  );
+  const signature = decodeStrictBase64url(
+    hybrid.signature,
+    HYBRID_SIGNATURE_BYTES,
+    'hybrid signature'
+  );
+  if (!key.subarray(0, 32).equals(ed25519Key)) {
+    throw new Error(
+      "The hybrid key's Ed25519 half is not the signature's public key"
+    );
+  }
+  const payload = crypto
+    .createHash('sha256')
+    .update(MANIFEST_HYBRID_SIGNING_DOMAIN)
+    .update(canonicalBytes)
+    .digest();
+  const ed25519Module = await initEd25519();
+  const mlDsa = await initMlDsa();
+  if (
+    !verifyStrict(
+      ed25519Module,
+      signature.subarray(0, 64),
+      payload,
+      key.subarray(0, 32)
+    )
+  ) {
+    throw new Error('Invalid hybrid signature');
+  }
+  let ok = false;
+  try {
+    ok = mlDsa.verify(
+      new Uint8Array(signature.subarray(64)),
+      new Uint8Array(payload),
+      new Uint8Array(key.subarray(32))
+    );
+  } catch {
+    ok = false;
+  }
+  if (!ok) throw new Error('Invalid hybrid signature');
+  return hybrid.publicKey;
+}
+
+/** The hybrid public key (base64url) a manifest's signature carries, or null. */
+function getHybridKeyFromManifest(manifest) {
+  const key = manifest?.signature?.hybrid?.publicKey;
+  return typeof key === 'string' ? key : null;
+}
+
+/**
+ * The hybrid keys a stored version pins, Ed25519 public key -> hybrid public
+ * key: the server's `_hybridKeys` stamp (carried from version to version) and
+ * the version's own hybrid signature.
+ */
+function getHybridKeys(manifest) {
+  const keys = {};
+  const stamped = manifest?._hybridKeys;
+  if (stamped && typeof stamped === 'object' && !Array.isArray(stamped)) {
+    for (const [ed25519Key, hybridKey] of Object.entries(stamped)) {
+      if (typeof hybridKey === 'string') keys[ed25519Key] = hybridKey;
+    }
+  }
+  const signer = getPublicKeyFromManifest(manifest);
+  const own = getHybridKeyFromManifest(manifest);
+  if (signer && own && !keys[signer]) keys[signer] = own;
+  return keys;
+}
+
+/**
+ * The downgrade pin: once a version of a package was signed hybrid by a key,
+ * every later version (and edit) that key signs must carry a hybrid signature
+ * under the same hybrid key, since stripping `signature.hybrid` leaves a valid
+ * Ed25519 signature. `latestManifest` is the package's newest stored version
+ * (null for a new package). Returns `{ refusal }` (403
+ * `hybrid_signature_required`) or `{ hybridKeys }`, the pins to stamp on the
+ * incoming manifest as `_hybridKeys`. Only after verifyManifest.
+ */
+function hybridPin(latestManifest, incomingManifest) {
+  const keys = latestManifest ? getHybridKeys(latestManifest) : {};
+  const signer = getPublicKeyFromManifest(incomingManifest);
+  const offered = getHybridKeyFromManifest(incomingManifest);
+  const pinned = signer ? keys[signer] : undefined;
+  if (pinned && offered !== pinned) {
+    return {
+      refusal: {
+        status: 403,
+        body: {
+          error: 'hybrid_signature_required',
+          message:
+            'This signing key published a hybrid (ed25519+ml-dsa-65) signature for this package before; sign this version with the same key using a current meroctl (it adds signature.hybrid).',
+        },
+      },
+    };
+  }
+  if (signer && offered && !pinned) keys[signer] = offered;
+  return { hybridKeys: keys };
+}
+
+/**
  * Verify manifest signature (matches mero-sign flow).
  * 1. Remove signature and all _*-prefixed keys.
  * 2. RFC 8785 canonicalize -> canonical bytes.
  * 3. Signing payload = SHA-256(MANIFEST_SIGNING_DOMAIN || canonical bytes).
  * 4. Ed25519 verify(signature, payload, publicKey); publicKey/signature are strict base64url.
+ * 5. With `signature.hybrid`, both of its halves (verifyHybridSignature).
  */
 async function verifyManifest(manifest) {
   const { algorithm, publicKey, signature } = manifest?.signature ?? {};
@@ -347,6 +507,12 @@ async function verifyManifest(manifest) {
     );
   }
 
+  await verifyHybridSignature(
+    manifest,
+    canonicalBytes,
+    decodePublicKey(publicKey)
+  );
+
   return true;
 }
 
@@ -386,7 +552,12 @@ function validatePublicKey(pubkey) {
 }
 
 module.exports = {
+  HYBRID_ALGORITHM,
+  MANIFEST_HYBRID_SIGNING_DOMAIN,
   MANIFEST_SIGNING_DOMAIN,
+  getHybridKeyFromManifest,
+  getHybridKeys,
+  hybridPin,
   canonicalizeJSON,
   getPublicKeyFromManifest,
   isAllowedOwner,

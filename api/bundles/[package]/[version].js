@@ -24,6 +24,7 @@ const {
   verifyManifest,
   getPublicKeyFromManifest,
   isAllowedOwner,
+  hybridPin,
 } = require('#api-lib/verify');
 const {
   requireAuth,
@@ -173,6 +174,13 @@ async function handlePatch(req, res, pkg, version) {
     });
   }
 
+  // An edit is signed too: a pinned key signs it hybrid
+  // (https://calimero-network.github.io/core/protocol/applications/#hybrid-publisher-signatures).
+  const pin = hybridPin(existing, body);
+  if (pin.refusal) {
+    return res.status(pin.refusal.status).json(pin.refusal.body);
+  }
+
   const locked = lockedFieldChanges(body, existing);
   if (locked.length > 0) {
     return res.status(400).json({
@@ -223,6 +231,9 @@ async function handlePatch(req, res, pkg, version) {
   }
   for (const [k, v] of Object.entries(existing)) {
     if (k.startsWith('_') && k !== '_binary') edited[k] = v;
+  }
+  if (Object.keys(pin.hybridKeys).length > 0) {
+    edited._hybridKeys = pin.hybridKeys;
   }
 
   try {
