@@ -24,6 +24,7 @@ const {
   verifyManifest,
   getPublicKeyFromManifest,
   isAllowedOwner,
+  hybridSignatureRefusal,
 } = require('#api-lib/verify');
 const {
   requireAuth,
@@ -102,6 +103,10 @@ async function handlePatch(req, res, pkg, version) {
         message: 'Signature verification is temporarily unavailable',
       });
     }
+    // An edit is signed too, and hybrid like a publish
+    // (https://calimero-network.github.io/core/protocol/applications/#hybrid-publisher-signatures).
+    const hybrid = hybridSignatureRefusal(err);
+    if (hybrid) return res.status(hybrid.status).json(hybrid.body);
     return res.status(400).json({
       error: 'invalid_signature',
       message: err.message || 'Signature verification failed',

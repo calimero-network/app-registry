@@ -18,10 +18,14 @@ const { builtinModules, createRequire } = require('module');
 const ROOT = path.resolve(__dirname, '../../..');
 const DEPLOYED_DIRS = ['api', 'shared', 'packages/backend/src'];
 
-// A require() of an ESM-only package is allowed only where the file falls
-// back to import() on ERR_REQUIRE_ESM. Each entry is checked below.
+// A require() of an ESM-only package (or one of its subpaths) is allowed only
+// where the file falls back to import() of the same specifier on
+// ERR_REQUIRE_ESM. Each entry is checked below.
 const ALLOWED = {
-  'packages/backend/src/lib/verify.js': ['@noble/ed25519'],
+  'packages/backend/src/lib/verify.js': [
+    '@noble/ed25519',
+    '@noble/post-quantum/ml-dsa.js',
+  ],
 };
 
 const BUILTINS = new Set(builtinModules);
@@ -101,7 +105,9 @@ describe('deployed code never require()s an ES module', () => {
     const offending = found
       .filter(f => !f.unresolved)
       .filter(
-        f => !(ALLOWED[f.file] || []).includes(packageNameOf(f.specifier))
+        f =>
+          !(ALLOWED[f.file] || []).includes(f.specifier) &&
+          !(ALLOWED[f.file] || []).includes(packageNameOf(f.specifier))
       )
       .map(f => `${f.file}: require('${f.specifier}')`);
     expect(offending).toEqual([]);

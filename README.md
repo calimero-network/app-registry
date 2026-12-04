@@ -88,7 +88,7 @@ Install core's `meroctl` (`curl -fsSL https://raw.githubusercontent.com/calimero
 
 3. export CALIMERO_REGISTRY_API_KEY=<token>           # Organizations page → CLI Access
    meroctl app publish path/to/app/dist/<package>-<version>.mpk
-   # → registry validates the Ed25519 signature and the signer's ownership
+   # → registry validates the Ed25519 and hybrid signatures and the signer's ownership
    # → app visible in the UI
 ```
 
@@ -104,6 +104,10 @@ Every manifest is verified using:
 4. Ed25519 verify(sig, hash, pubkey)
 
 A signature over the bare SHA-256 of the canonical bytes is refused.
+
+Every manifest must also carry `signature.hybrid`, a post-quantum hybrid signature (`ed25519+ml-dsa-65`, from the same key) over SHA-256 of `calimero.bundle.manifest.v2\0` and the same canonical bytes: both of its halves must verify and its Ed25519 half must be `signature.publicKey`. A manifest without one is refused with `403 hybrid_signature_required`, whoever signed it, on every publish and edit. `meroctl app sign` and `app pack` from core 1.0.0-rc.41 on always add it; a bundle signed by an older `meroctl` must be re-signed with one. See [Hybrid publisher signatures](https://calimero-network.github.io/core/protocol/applications/#hybrid-publisher-signatures).
+
+Versions published before this requirement carry Ed25519 alone. The registry keeps them as they are and still lists and serves them, but a core 1.0.0-rc.41 or later node refuses to install them: publish a new version signed by a current `meroctl`.
 
 A node runs the same check again before it installs a bundle.
 

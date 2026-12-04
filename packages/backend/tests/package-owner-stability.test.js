@@ -62,6 +62,8 @@ jest.mock('../src/lib/blob-store', () => ({
 // Signature checks pass: the second account holds a validly signed manifest
 // for the allowed key, which is exactly the case under test.
 jest.mock('../../../api/lib/verify', () => ({
+  hybridSignatureRefusal: jest.requireActual('../../../api/lib/verify')
+    .hybridSignatureRefusal,
   verifyManifest: jest.fn().mockResolvedValue(undefined),
   getPublicKeyFromManifest: jest.fn().mockReturnValue('mock-pubkey'),
   isAllowedOwner: jest.fn().mockReturnValue(true),
