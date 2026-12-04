@@ -29,7 +29,7 @@ const {
   verifyManifest,
   getPublicKeyFromManifest,
   normalizeSignature,
-  hybridPin,
+  hybridSignatureRefusal,
 } = require('#api-lib/verify');
 const {
   resolvePublishPermission,
@@ -276,6 +276,10 @@ module.exports = async function handler(req, res) {
     } catch (err) {
       // The verifier failing to run is a server fault, not a bad signature.
       if (err?.code === 'verifier_unavailable') throw err;
+      // Ed25519 alone is refused whoever signed it
+      // (https://calimero-network.github.io/core/protocol/applications/#hybrid-publisher-signatures).
+      const hybrid = hybridSignatureRefusal(err);
+      if (hybrid) return res.status(hybrid.status).json(hybrid.body);
       return res.status(400).json({
         error: 'invalid_signature',
         message: err.message || 'Signature verification failed',
@@ -325,8 +329,6 @@ module.exports = async function handler(req, res) {
     // `_ownerKeys` is server-owned too (it decides who may publish next); only
     // the ownership check below may set it.
     delete bundleManifest._ownerKeys;
-    // `_hybridKeys` too: the hybrid pin below decides it.
-    delete bundleManifest._hybridKeys;
 
     // `metadata.author` is display-only and server-derived: it is stamped
     // below from the publishing account's username (or inherited from the
@@ -464,16 +466,6 @@ module.exports = async function handler(req, res) {
       );
     }
     bundleManifest._publishedAt = new Date().toISOString();
-
-    // A key that signed this package hybrid before must sign hybrid again
-    // (https://calimero-network.github.io/core/protocol/applications/#hybrid-publisher-signatures).
-    const pin = hybridPin(manifestLatestForGate, bundleManifest);
-    if (pin.refusal) {
-      return res.status(pin.refusal.status).json(pin.refusal.body);
-    }
-    if (Object.keys(pin.hybridKeys).length > 0) {
-      bundleManifest._hybridKeys = pin.hybridKeys;
-    }
 
     // Org, namespace, visibility and quotas.
     const gate = await publishGate({

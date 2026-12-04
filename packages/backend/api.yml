@@ -581,10 +581,14 @@ components:
             $ref: '#/components/schemas/Error'
     PublishForbidden:
       description: >
-        `insufficient_scope` (Cloud token without `publish`), `not_owner`
-        (only the signer, a key in manifest.owners, or for Cloud the owning
-        org may push), `signer_mismatch` (Cloud: not a pinned signer),
-        `namespace_owned` (another org owns the namespace), `reserved_prefix`.
+        `hybrid_signature_required` (the manifest's Ed25519 signature verifies
+        but it carries no `signature.hybrid`; every release needs one, whoever
+        signs it: re-sign with `meroctl app sign` from core 1.0.0-rc.41 or
+        later), `insufficient_scope` (Cloud token without `publish`),
+        `not_owner` (only the signer, a key in manifest.owners, or for Cloud
+        the owning org may push), `signer_mismatch` (Cloud: not a pinned
+        signer), `namespace_owned` (another org owns the namespace),
+        `reserved_prefix`.
       content:
         application/json:
           schema:
@@ -789,15 +793,50 @@ components:
               type: string
         signature:
           type: object
+          description: >
+            Both signatures are required: the Ed25519 one over
+            SHA-256(`calimero.bundle.manifest.v1\0` || JCS(manifest without
+            `signature` and `_` keys)) and `hybrid` over the same bytes under
+            `calimero.bundle.manifest.v2\0`. A manifest without `hybrid` is
+            refused with `403 hybrid_signature_required`. See
+            https://calimero-network.github.io/core/protocol/applications/#hybrid-publisher-signatures
+          required:
+            - algorithm
+            - publicKey
+            - signature
+            - hybrid
           properties:
-            alg:
+            algorithm:
               type: string
-            sig:
+              enum:
+                - ed25519
+            publicKey:
               type: string
-            pubkey:
+              description: Ed25519 public key, base64url without padding (32 bytes).
+            signature:
               type: string
-            signedAt:
-              type: string
+              description: Ed25519 signature, base64url without padding (64 bytes).
+            hybrid:
+              type: object
+              required:
+                - algorithm
+                - publicKey
+                - signature
+              properties:
+                algorithm:
+                  type: string
+                  enum:
+                    - ed25519+ml-dsa-65
+                publicKey:
+                  type: string
+                  description: >
+                    base64url, 1984 bytes: `signature.publicKey`'s 32 bytes,
+                    then the ML-DSA-65 key.
+                signature:
+                  type: string
+                  description: >
+                    base64url, 3373 bytes: the Ed25519 signature, then the
+                    ML-DSA-65 one.
         _visibility:
           $ref: '#/components/schemas/Visibility'
           description: >

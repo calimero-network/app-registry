@@ -36,7 +36,7 @@ This document also outlines the security measures and configuration options for 
 ### **Built-in Security**
 
 - **Ed25519 Signature Verification** - Cryptographic signature validation
-- **Hybrid post-quantum signatures** - `signature.hybrid` (`ed25519+ml-dsa-65`, `@noble/post-quantum`) is verified when present, and a key that published one for a package must keep doing so (`403 hybrid_signature_required`), so stripping it is no downgrade
+- **Hybrid post-quantum signatures** - every manifest must carry `signature.hybrid` (`ed25519+ml-dsa-65`, `@noble/post-quantum`) and both of its halves must verify; one signed by Ed25519 alone is refused (`403 hybrid_signature_required`), so stripping it is no downgrade
 - **JSON Canonicalization Scheme (JCS)** - Deterministic JSON for signing
 - **Input Validation** - SemVer and public key validation
 - **CORS Configuration** - Cross-origin request protection

@@ -46,7 +46,8 @@ jest.mock('../../../api/lib/kv-client', () => ({
   isProduction: false,
 }));
 jest.mock('../src/lib/verify', () => ({
-  hybridPin: jest.requireActual('../src/lib/verify').hybridPin,
+  hybridSignatureRefusal:
+    jest.requireActual('../src/lib/verify').hybridSignatureRefusal,
   verifyManifest: jest.fn().mockResolvedValue(true),
   getPublicKeyFromManifest: jest.fn().mockReturnValue('owner-key'),
   isAllowedOwner: jest.fn().mockReturnValue(true),

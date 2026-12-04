@@ -7,7 +7,7 @@ A high-performance Fastify-based API server for the Calimero Registry (self-sove
 - **Fastify Server**: High-performance web framework
 - **OpenAPI 3.0**: Automatic API documentation and validation
 - **JCS Canonicalization**: Deterministic JSON serialization
-- **Ed25519 Verification**: Cryptographic signature validation
+- **Ed25519 + Hybrid Verification**: Every manifest needs an Ed25519 and a hybrid `ed25519+ml-dsa-65` signature
 - **Blob Storage**: Bundle `.mpk` binaries in a GCS bucket; manifests, indexes and counters in Redis
 - **SemVer Immutability**: A published `package@version` is never overwritten (except under `ALLOW_BUNDLE_OVERWRITE`, for migrations)
 - **Security Scanning**: Snyk integration for vulnerability detection
@@ -65,7 +65,7 @@ packages/backend/
 │   ├── server.js           # Main server setup
 │   ├── config.js           # Configuration management
 │   ├── lib/
-│   │   └── verify.js       # JCS + Ed25519 verification
+│   │   └── verify.js       # JCS + Ed25519 and hybrid (ML-DSA-65) verification
 │   ├── schemas/            # JSON schemas for validation
 │   │   └── manifest.js     # self-sovereign application manifest schema
 │   └── routes/             # API endpoints
@@ -84,7 +84,7 @@ packages/backend/
 #### 1. **Verification Library** (`src/lib/verify.js`)
 
 - **JCS Canonicalization**: Deterministic JSON serialization
-- **Ed25519 Verification**: Cryptographic signature validation
+- **Ed25519 + Hybrid Verification**: Both signatures required; Ed25519 alone is `403 hybrid_signature_required`
 - **SemVer Validation**: Semantic versioning compliance
 - **Public Key Validation**: Ed25519 public key format validation
 
@@ -282,7 +282,7 @@ services:
 ### Security Features
 
 - **JCS Canonicalization**: Deterministic JSON serialization
-- **Ed25519 Signatures**: Cryptographic verification of manifests
+- **Ed25519 + ML-DSA-65 Signatures**: Cryptographic verification of manifests (hybrid required)
 - **Input Validation**: Comprehensive request validation
 - **CORS Protection**: Configurable cross-origin restrictions
 - **Rate Limiting**: Request rate limiting (if enabled)

@@ -1,6 +1,6 @@
 /**
- * The hybrid manifest signature `ed25519+ml-dsa-65` (`signature.hybrid`) and
- * the downgrade pin
+ * The hybrid manifest signature `ed25519+ml-dsa-65` (`signature.hybrid`), which
+ * every manifest must carry
  * (https://calimero-network.github.io/core/protocol/applications/#hybrid-publisher-signatures).
  *
  * `fixtures/hybrid-manifest-v1.json` is a copy of core's
@@ -44,15 +44,38 @@ describe.each(Object.entries(VERIFIERS))('%s', (_name, verifier) => {
       'f520b3857a16643295d347b02d3544d1e91f21b6180bfd31882273d09d9cec68'
     );
     await expect(verifier.verifyManifest(m)).resolves.toBe(true);
-    expect(verifier.getHybridKeyFromManifest(m)).toBe(
-      m.signature.hybrid.publicKey
-    );
   });
 
-  test('a manifest without one still verifies by Ed25519 alone', async () => {
-    await expect(verifier.verifyManifest(stripped(vector()))).resolves.toBe(
-      true
+  test.each([
+    ['without one', m => delete m.signature.hybrid],
+    ['with a null one', m => (m.signature.hybrid = null)],
+  ])(
+    'a manifest %s is refused, though its Ed25519 signature verifies',
+    async (_case, strip) => {
+      const m = copy(vector());
+      strip(m);
+      const err = await verifier.verifyManifest(m).then(
+        () => null,
+        e => e
+      );
+      expect(err?.code).toBe('hybrid_signature_required');
+      expect(err.message).toMatch(/meroctl app sign/);
+      expect(verifier.hybridSignatureRefusal(err)).toEqual({
+        status: 403,
+        body: { error: 'hybrid_signature_required', message: err.message },
+      });
+    }
+  );
+
+  test('any other verification error is not the hybrid refusal', async () => {
+    const m = stripped(vector());
+    m.appVersion = '9.9.9';
+    const err = await verifier.verifyManifest(m).then(
+      () => null,
+      e => e
     );
+    expect(err.message).toBe('Invalid signature');
+    expect(verifier.hybridSignatureRefusal(err)).toBeNull();
   });
 
   test.each([
@@ -86,53 +109,6 @@ describe.each(Object.entries(VERIFIERS))('%s', (_name, verifier) => {
     const m = copy(vector());
     spoil(m.signature.hybrid, m);
     await expect(verifier.verifyManifest(m)).rejects.toThrow(message);
-  });
-
-  describe('the pin', () => {
-    const signer = () => vector().signature.publicKey;
-    const hybridKey = () => vector().signature.hybrid.publicKey;
-
-    test('a new package records the hybrid key it was signed with', () => {
-      expect(verifier.hybridPin(null, vector())).toEqual({
-        hybridKeys: { [signer()]: hybridKey() },
-      });
-      expect(verifier.hybridPin(null, stripped(vector()))).toEqual({
-        hybridKeys: {},
-      });
-    });
-
-    test('a later version by the same key without it is refused', () => {
-      const { refusal } = verifier.hybridPin(vector(), stripped(vector()));
-      expect(refusal.status).toBe(403);
-      expect(refusal.body.error).toBe('hybrid_signature_required');
-    });
-
-    test('and with it is taken, the pin carried forward', () => {
-      expect(verifier.hybridPin(vector(), vector())).toEqual({
-        hybridKeys: { [signer()]: hybridKey() },
-      });
-    });
-
-    test('the server stamp pins even when the stored version was edited without it', () => {
-      const latest = stripped(vector());
-      latest._hybridKeys = { [signer()]: hybridKey() };
-      expect(
-        verifier.hybridPin(latest, stripped(vector())).refusal.body.error
-      ).toBe('hybrid_signature_required');
-    });
-
-    test('a key that never signed hybrid is not pinned', () => {
-      const latest = stripped(vector());
-      expect(verifier.hybridPin(latest, stripped(vector()))).toEqual({
-        hybridKeys: {},
-      });
-      // Another owner key of the package is judged by its own pin only.
-      const other = stripped(vector());
-      other.signature.publicKey = 'iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w';
-      expect(verifier.hybridPin(vector(), other)).toEqual({
-        hybridKeys: { [signer()]: hybridKey() },
-      });
-    });
   });
 });
 

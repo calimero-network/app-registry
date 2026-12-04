@@ -222,8 +222,8 @@ function referencedArtifacts(manifest) {
   return refs;
 }
 
-// The hybrid signature too: a pushed manifest that carries one while the
-// archive's does not (or another) would pin a key the archive never proved.
+// The hybrid signature too: the archive's manifest must carry the very hybrid
+// signature that was pushed and verified, as nodes verify the archive's.
 function sameSignature(a, b) {
   const x = normalizeSignature(a);
   const y = normalizeSignature(b);

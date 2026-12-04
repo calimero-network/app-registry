@@ -321,7 +321,7 @@ const MANIFEST_SIGNING_DOMAIN = Buffer.from(
 );
 
 /**
- * The hybrid signature `ed25519+ml-dsa-65` a manifest carries beside its
+ * The hybrid signature `ed25519+ml-dsa-65` every manifest must carry beside its
  * Ed25519 one (`signature.hybrid`), as core's `calimero-bundle` writes it: one
  * key seed makes both halves, and both sign
  * SHA-256(MANIFEST_HYBRID_SIGNING_DOMAIN || canonical bytes). See
@@ -335,14 +335,44 @@ const MANIFEST_HYBRID_SIGNING_DOMAIN = Buffer.from(
   'utf8'
 );
 
+/** The `code` of the error verifyManifest throws for a manifest without one. */
+const HYBRID_SIGNATURE_REQUIRED = 'hybrid_signature_required';
+
 /**
- * Check `manifest.signature.hybrid` when there is one: its algorithm, a key
- * whose Ed25519 half is `ed25519Key`, and both halves over the hybrid payload.
- * Resolves with the hybrid public key (base64url), or null without one.
+ * A manifest signed by Ed25519 alone (published before core 1.0.0-rc.41, or
+ * stripped of `signature.hybrid`). Refused whoever signed it: routes answer
+ * `403 hybrid_signature_required` (hybridSignatureRefusal).
+ */
+function hybridSignatureRequired() {
+  const err = new Error(
+    'A hybrid (ed25519+ml-dsa-65) signature is required: sign the bundle with `meroctl app sign` from core 1.0.0-rc.41 or later (it adds signature.hybrid).'
+  );
+  err.code = HYBRID_SIGNATURE_REQUIRED;
+  return err;
+}
+
+/**
+ * The response for an error verifyManifest threw because the manifest has no
+ * hybrid signature, `{ status: 403, body }`, or null for any other error.
+ */
+function hybridSignatureRefusal(err) {
+  if (err?.code !== HYBRID_SIGNATURE_REQUIRED) return null;
+  return {
+    status: 403,
+    body: { error: HYBRID_SIGNATURE_REQUIRED, message: err.message },
+  };
+}
+
+/**
+ * Check `manifest.signature.hybrid`, which every manifest must carry: its
+ * algorithm, a key whose Ed25519 half is `ed25519Key`, and both halves over
+ * the hybrid payload. Throws hybridSignatureRequired without one.
  */
 async function verifyHybridSignature(manifest, canonicalBytes, ed25519Key) {
   const hybrid = manifest.signature.hybrid;
-  if (hybrid === undefined) return null;
+  if (hybrid === undefined || hybrid === null) {
+    throw hybridSignatureRequired();
+  }
   if (!hybrid || typeof hybrid !== 'object' || Array.isArray(hybrid)) {
     throw new Error('Malformed hybrid signature');
   }
@@ -392,62 +422,6 @@ async function verifyHybridSignature(manifest, canonicalBytes, ed25519Key) {
     ok = false;
   }
   if (!ok) throw new Error('Invalid hybrid signature');
-  return hybrid.publicKey;
-}
-
-/** The hybrid public key (base64url) a manifest's signature carries, or null. */
-function getHybridKeyFromManifest(manifest) {
-  const key = manifest?.signature?.hybrid?.publicKey;
-  return typeof key === 'string' ? key : null;
-}
-
-/**
- * The hybrid keys a stored version pins, Ed25519 public key -> hybrid public
- * key: the server's `_hybridKeys` stamp (carried from version to version) and
- * the version's own hybrid signature.
- */
-function getHybridKeys(manifest) {
-  const keys = {};
-  const stamped = manifest?._hybridKeys;
-  if (stamped && typeof stamped === 'object' && !Array.isArray(stamped)) {
-    for (const [ed25519Key, hybridKey] of Object.entries(stamped)) {
-      if (typeof hybridKey === 'string') keys[ed25519Key] = hybridKey;
-    }
-  }
-  const signer = getPublicKeyFromManifest(manifest);
-  const own = getHybridKeyFromManifest(manifest);
-  if (signer && own && !keys[signer]) keys[signer] = own;
-  return keys;
-}
-
-/**
- * The downgrade pin: once a version of a package was signed hybrid by a key,
- * every later version (and edit) that key signs must carry a hybrid signature
- * under the same hybrid key, since stripping `signature.hybrid` leaves a valid
- * Ed25519 signature. `latestManifest` is the package's newest stored version
- * (null for a new package). Returns `{ refusal }` (403
- * `hybrid_signature_required`) or `{ hybridKeys }`, the pins to stamp on the
- * incoming manifest as `_hybridKeys`. Only after verifyManifest.
- */
-function hybridPin(latestManifest, incomingManifest) {
-  const keys = latestManifest ? getHybridKeys(latestManifest) : {};
-  const signer = getPublicKeyFromManifest(incomingManifest);
-  const offered = getHybridKeyFromManifest(incomingManifest);
-  const pinned = signer ? keys[signer] : undefined;
-  if (pinned && offered !== pinned) {
-    return {
-      refusal: {
-        status: 403,
-        body: {
-          error: 'hybrid_signature_required',
-          message:
-            'This signing key published a hybrid (ed25519+ml-dsa-65) signature for this package before; sign this version with the same key using a current meroctl (it adds signature.hybrid).',
-        },
-      },
-    };
-  }
-  if (signer && offered && !pinned) keys[signer] = offered;
-  return { hybridKeys: keys };
 }
 
 /**
@@ -456,7 +430,7 @@ function hybridPin(latestManifest, incomingManifest) {
  * 2. RFC 8785 canonicalize -> canonical bytes.
  * 3. Signing payload = SHA-256(MANIFEST_SIGNING_DOMAIN || canonical bytes).
  * 4. Ed25519 verify(signature, payload, publicKey); publicKey/signature are strict base64url.
- * 5. With `signature.hybrid`, both of its halves (verifyHybridSignature).
+ * 5. `signature.hybrid`, required, both of its halves (verifyHybridSignature).
  */
 async function verifyManifest(manifest) {
   const { algorithm, publicKey, signature } = manifest?.signature ?? {};
@@ -553,11 +527,10 @@ function validatePublicKey(pubkey) {
 
 module.exports = {
   HYBRID_ALGORITHM,
+  HYBRID_SIGNATURE_REQUIRED,
   MANIFEST_HYBRID_SIGNING_DOMAIN,
   MANIFEST_SIGNING_DOMAIN,
-  getHybridKeyFromManifest,
-  getHybridKeys,
-  hybridPin,
+  hybridSignatureRefusal,
   canonicalizeJSON,
   getPublicKeyFromManifest,
   isAllowedOwner,

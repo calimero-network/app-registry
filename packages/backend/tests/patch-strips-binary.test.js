@@ -27,7 +27,8 @@ jest.mock('../src/lib/blob-store', () => ({
   deleteBinary: jest.fn(async () => {}),
 }));
 jest.mock('../../../api/lib/verify', () => ({
-  hybridPin: jest.requireActual('../../../api/lib/verify').hybridPin,
+  hybridSignatureRefusal: jest.requireActual('../../../api/lib/verify')
+    .hybridSignatureRefusal,
   verifyManifest: jest.fn().mockResolvedValue(true),
   getPublicKeyFromManifest: jest.fn().mockReturnValue('owner-key'),
   isAllowedOwner: jest.fn().mockReturnValue(true),
