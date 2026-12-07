@@ -294,6 +294,41 @@ describe('verifyBundleBinary', () => {
     ).rejects.toThrow(/pipeline .*does not match its signed sha256/);
   });
 
+  test('a module package verifies its signed recipes', async () => {
+    const compute = Buffer.from('compute component');
+    const recipe = Buffer.from('kind: Pipeline\nname: document-processing\n');
+    const art = (path, data) => ({
+      path,
+      hash: sha256(data),
+      size: data.length,
+    });
+    const signed = await signManifest(
+      {
+        version: '1.0',
+        package: 'com.acme.module',
+        appVersion: '1.0.0',
+        compute: art('compute.wasm', compute),
+        recipes: [art('recipes/document-processing.yaml', recipe)],
+      },
+      keys
+    );
+    const files = {
+      'manifest.json': JSON.stringify(signed),
+      'compute.wasm': compute,
+      'recipes/document-processing.yaml': recipe,
+    };
+    await expect(verifyBundleBinary(signed, pack(files))).resolves.toBeTruthy();
+    await expect(
+      verifyBundleBinary(
+        signed,
+        pack({
+          ...files,
+          'recipes/document-processing.yaml': Buffer.from('tampered'),
+        })
+      )
+    ).rejects.toThrow(/recipe .*does not match its signed sha256/);
+  });
+
   test('refuses an archive whose manifest.json was rewritten', async () => {
     const { manifest, files } = await signedBundle(keys);
     const wasm = crypto.randomBytes(256);

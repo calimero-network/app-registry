@@ -198,6 +198,9 @@ function referencedArtifacts(manifest) {
   add('wasm', manifest.wasm);
   add('abi', manifest.abi);
   addCompute('', manifest);
+  if (Array.isArray(manifest.recipes)) {
+    for (const r of manifest.recipes) add('recipe', r);
+  }
   if (Array.isArray(manifest.services)) {
     for (const svc of manifest.services) {
       // A hostile name must not throw from inside a template literal.
