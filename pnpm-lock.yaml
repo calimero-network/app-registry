@@ -268,14 +268,14 @@ importers:
   packages/frontend:
     dependencies:
       '@calimero-network/mero-design':
-        specifier: ^1.0.0-rc.43
-        version: 1.0.0-rc.43(@floating-ui/dom@1.8.0)(@tiptap/core@3.34.0)(@tiptap/pm@3.34.0)(@types/react-dom@19.3.0)(@types/react@19.3.0)(react-dom@19.3.1)(react@19.3.1)
+        specifier: ^1.0.0-rc.44
+        version: 1.0.0-rc.44(@floating-ui/dom@1.8.0)(@tiptap/core@3.34.0)(@tiptap/pm@3.34.0)(@types/react-dom@19.3.0)(@types/react@19.3.0)(react-dom@19.3.1)(react@19.3.1)
       '@calimero-network/mero-icons':
-        specifier: ^1.0.0-rc.43
-        version: 1.0.0-rc.43(react@19.3.1)
+        specifier: ^1.0.0-rc.44
+        version: 1.0.0-rc.44(react@19.3.1)
       '@calimero-network/mero-tokens':
-        specifier: ^1.0.0-rc.43
-        version: 1.0.0-rc.43
+        specifier: ^1.0.0-rc.44
+        version: 1.0.0-rc.44
       '@noble/ed25519':
         specifier: ^3.2.0
         version: 3.2.0
@@ -859,13 +859,13 @@ packages:
       css-tree: 3.2.1
     dev: true
 
-  /@calimero-network/mero-design@1.0.0-rc.43(@floating-ui/dom@1.8.0)(@tiptap/core@3.34.0)(@tiptap/pm@3.34.0)(@types/react-dom@19.3.0)(@types/react@19.3.0)(react-dom@19.3.1)(react@19.3.1):
-    resolution: {integrity: sha512-EwmtMCUzTc7VSCY3XSEIvkzuJWhSCJTaxSLVIE22innFnMHETVK+6iU7IKLmyyrwTUU9pc7BQOVAQPiXF3g2sw==}
+  /@calimero-network/mero-design@1.0.0-rc.44(@floating-ui/dom@1.8.0)(@tiptap/core@3.34.0)(@tiptap/pm@3.34.0)(@types/react-dom@19.3.0)(@types/react@19.3.0)(react-dom@19.3.1)(react@19.3.1):
+    resolution: {integrity: sha512-boTVwJ/MXTv8TyUifdjMeIyaw4zFPM8uEhiHc+lZs0n1nKA+Fxp/0LmUAzr2kP+1zk9eQX672/CChI2s0rNO7Q==}
     peerDependencies:
       react: '>=19.0.0'
       react-dom: '>=19.0.0'
     dependencies:
-      '@calimero-network/mero-icons': 1.0.0-rc.43(react@19.3.1)
+      '@calimero-network/mero-icons': 1.0.0-rc.44(react@19.3.1)
       '@tiptap/extension-color': 3.14.0(@tiptap/extension-text-style@3.14.0)
       '@tiptap/extension-link': 3.14.0(@tiptap/core@3.34.0)(@tiptap/pm@3.34.0)
       '@tiptap/extension-text-align': 3.14.0(@tiptap/core@3.34.0)
@@ -884,16 +884,16 @@ packages:
       - '@types/react-dom'
     dev: false
 
-  /@calimero-network/mero-icons@1.0.0-rc.43(react@19.3.1):
-    resolution: {integrity: sha512-34Hv5NyBk1/qCJ5PAnNSol83apYZWFteTZQTh4Vm8MK2TNtvJsU8sHfMVUIp1OpBIC1+YZ7ME1fzFF2jGObgWw==}
+  /@calimero-network/mero-icons@1.0.0-rc.44(react@19.3.1):
+    resolution: {integrity: sha512-eGM1763yvulMPSUwM5Fj52J1DD3RRL6Owx+zYSUebwyUqARoOCqPEY3bXSoHisVVW+YHvTaYK19cgv0tTZMuJA==}
     peerDependencies:
       react: ^18.3.1
     dependencies:
       react: 19.3.1
     dev: false
 
-  /@calimero-network/mero-tokens@1.0.0-rc.43:
-    resolution: {integrity: sha512-b6zxIBmx8OGWTehPWHRR2zMMwcjbxBrBZ/LKQni3zIywzEqZ5hNiXUCJFsuG7WqwsVIpONvTvqjqLIe8LdWLBg==}
+  /@calimero-network/mero-tokens@1.0.0-rc.44:
+    resolution: {integrity: sha512-Uwl+r/K93z1qHSxYGhgXUIhLfSIm1/peH4v15ZzGxuiULqzKy3fImgGcGv68xqkxI+WfoFo3ZXek2ENvO19iuA==}
     dev: false
 
   /@chainsafe/is-ip@2.1.0:
