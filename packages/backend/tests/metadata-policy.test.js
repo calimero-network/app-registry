@@ -26,6 +26,7 @@ const {
   reservedPackagePrefix,
   isStaffEmail,
   stripReservedMetadata,
+  isComputeOnly,
 } = require('../src/lib/metadata-policy');
 
 /** A real, minimal PNG of the requested size — not a stub with a faked header. */
@@ -429,6 +430,22 @@ describe('package identity policy', () => {
       expect(isStaffEmail(null)).toBe(false);
       expect(isStaffEmail(undefined)).toBe(false);
     });
+  });
+});
+
+describe('isComputeOnly', () => {
+  test('a compute component or pipelines alone are code a cluster runs, never a listed app', () => {
+    expect(isComputeOnly({ compute: { path: 'compute.wasm' } })).toBe(true);
+    expect(isComputeOnly({ pipelines: [{ path: 'pipelines/a.yaml' }] })).toBe(
+      true
+    );
+    expect(
+      isComputeOnly({
+        wasm: { path: 'app.wasm' },
+        pipelines: [{ path: 'pipelines/a.yaml' }],
+      })
+    ).toBe(false);
+    expect(isComputeOnly({ pipelines: [] })).toBe(false);
   });
 });
 
