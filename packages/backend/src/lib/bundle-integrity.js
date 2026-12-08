@@ -277,9 +277,12 @@ async function verifyBundleBinary(manifest, buffer) {
   }
 
   const refs = referencedArtifacts(inner);
-  if (!refs.some(ref => ref.label.endsWith('wasm'))) {
+  // A package of only pipelines runs registry modules' compute components, so it ships no wasm.
+  if (
+    !refs.some(ref => ref.label.endsWith('wasm') || ref.label === 'pipeline')
+  ) {
     throw new BundleIntegrityError(
-      'Bundle manifest references no wasm artifact'
+      'Bundle manifest references no wasm artifact or pipeline'
     );
   }
   const expected = new Set(['manifest.json']);
