@@ -258,7 +258,7 @@ describe('verifyBundleBinary', () => {
     delete rest['app.wasm'];
     delete rest['abi.json'];
     await expect(verifyBundleBinary(signed, pack(rest))).rejects.toThrow(
-      /references no wasm artifact/
+      /references no wasm artifact or pipeline/
     );
   });
 
@@ -292,6 +292,47 @@ describe('verifyBundleBinary', () => {
         pack({ ...files, 'pipelines/fanout.yaml': Buffer.from('tampered') })
       )
     ).rejects.toThrow(/pipeline .*does not match its signed sha256/);
+  });
+
+  test('a package of only pipelines verifies: its steps run registry modules', async () => {
+    const pipeline = Buffer.from('kind: Pipeline\nname: document-processing\n');
+    const art = (path, data) => ({
+      path,
+      hash: sha256(data),
+      size: data.length,
+    });
+    const signed = await signManifest(
+      {
+        version: '1.0',
+        package: 'com.acme.invoices',
+        appVersion: '1.0.0',
+        pipelines: [art('pipelines/document-processing.yaml', pipeline)],
+      },
+      keys
+    );
+    const files = {
+      'manifest.json': JSON.stringify(signed),
+      'pipelines/document-processing.yaml': pipeline,
+    };
+    await expect(verifyBundleBinary(signed, pack(files))).resolves.toBeTruthy();
+  });
+
+  test('a package with neither wasm nor pipelines is refused', async () => {
+    const signed = await signManifest(
+      {
+        version: '1.0',
+        package: 'com.acme.empty',
+        appVersion: '1.0.0',
+        pipelines: [],
+      },
+      keys
+    );
+    await expect(
+      verifyBundleBinary(
+        signed,
+        pack({ 'manifest.json': JSON.stringify(signed) })
+      )
+    ).rejects.toThrow(/references no wasm artifact or pipeline/);
   });
 
   test('a module package verifies its signed recipes', async () => {
