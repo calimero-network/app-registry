@@ -23,6 +23,26 @@ Before the line starts, the staging registry is wiped once and restarts from
 production's numbers: see
 [docs/runbooks/staging-registry-wipe.md](docs/runbooks/staging-registry-wipe.md).
 
+## Retention
+
+Redis holds both registries, so each keeps only what the release line needs
+(`packages/backend/src/lib/bundle-storage-kv.js`):
+
+- **Production deletes no version.** It is the default: a registry without
+  `REGISTRY_ROLE=staging` never prunes.
+- **Staging** (`REGISTRY_ROLE=staging`) keeps the newest
+  `BUNDLE_KEEP_VERSIONS` (default 5) **unpromoted** versions per package and
+  deletes older unpromoted ones on publish. A version is promoted when
+  production (`PROMOTED_REGISTRY_URL`, default `https://apps.calimero.network`)
+  lists it; promoted versions are kept and do not count. If production cannot
+  be read, nothing is deleted.
+- **Neither registry deletes a version on the signed deny-list**, at any age:
+  it is the record of what was never promoted.
+- A prune never deletes a package's last version (that would retire the name).
+
+`node scripts/prune-old-versions.js` applies the same rule to every package
+(dry run unless `--apply`) and sweeps bucket binaries no version points at.
+
 ## The signed deny-list
 
 A version that reached staging and was never promoted is yanked and added to

@@ -280,7 +280,7 @@ pnpm quality:fix      # fix all quality issues
 ```bash
 node scripts/create-mpk-bundle.js    # create a sample test bundle
 node scripts/cleanup-registry.js     # remove test data from a running registry
-node scripts/prune-old-versions.js   # delete versions beyond BUNDLE_KEEP_VERSIONS
+node scripts/prune-old-versions.js   # apply the retention rule (RELEASING.md) and sweep orphan binaries
 
 # Standalone signature verification (no server required)
 node packages/backend/scripts/verify-signature-standalone.js manifest.json

@@ -400,10 +400,11 @@ module.exports = async function handler(req, res) {
       process.env.ALLOW_BUNDLE_OVERWRITE === 'true' ||
       process.env.ALLOW_BUNDLE_OVERWRITE === '1';
 
-    // Keep the package to its newest BUNDLE_KEEP_VERSIONS (default 5): make
-    // room once the bundle has passed every check and before it is written,
-    // so a full Redis still has space for it; then trim again (keep = 1, or a
-    // publish racing this one).
+    // Retention (bundle-storage-kv.js): production deletes nothing; staging
+    // keeps the newest BUNDLE_KEEP_VERSIONS unpromoted versions, never a
+    // denied one. Make room once the bundle has passed every check and before
+    // it is written, so a full Redis still has space for it; then trim again
+    // (keep = 1, or a publish racing this one).
     await store.storeBundleManifest(bundleManifest, overwrite, {
       beforeWrite: () =>
         store
