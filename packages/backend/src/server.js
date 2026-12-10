@@ -35,6 +35,7 @@ const {
   verifyManifest,
   getPublicKeyFromManifest,
   normalizeSignature,
+  hybridSignatureRefusal,
 } = require('./lib/verify');
 const { devSigningKeyRefusal } = require('./lib/dev-signing-key');
 const {
@@ -539,6 +540,10 @@ async function buildServer() {
       try {
         await verifyManifest(incoming);
       } catch (err) {
+        // An edit is signed too, and hybrid like a publish
+        // (https://calimero-network.github.io/core/protocol/applications/#hybrid-publisher-signatures).
+        const hybrid = hybridSignatureRefusal(err);
+        if (hybrid) return reply.code(hybrid.status).send(hybrid.body);
         return reply.code(400).send({
           error: 'invalid_signature',
           message: err.message || 'Signature verification failed',
@@ -875,6 +880,10 @@ async function buildServer() {
         '[push-file] Signature invalid: %s',
         error?.message ?? error
       );
+      // Ed25519 alone is refused whoever signed it
+      // (https://calimero-network.github.io/core/protocol/applications/#hybrid-publisher-signatures).
+      const hybrid = hybridSignatureRefusal(error);
+      if (hybrid) throw { statusCode: hybrid.status, body: hybrid.body };
       throw {
         statusCode: 400,
         body: {

@@ -28,6 +28,8 @@ jest.mock('../src/lib/blob-store', () => ({
 
 // Push handler uses api/lib/verify (not backend); mock that so signature check passes
 jest.mock('../../../api/lib/verify', () => ({
+  hybridSignatureRefusal: jest.requireActual('../../../api/lib/verify')
+    .hybridSignatureRefusal,
   verifyManifest: jest.fn().mockResolvedValue(undefined),
   getPublicKeyFromManifest: jest.fn().mockReturnValue('mock-pubkey'),
   isAllowedOwner: jest.fn().mockReturnValue(true),

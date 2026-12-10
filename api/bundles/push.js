@@ -28,6 +28,7 @@ const {
   verifyManifest,
   getPublicKeyFromManifest,
   normalizeSignature,
+  hybridSignatureRefusal,
 } = require('#api-lib/verify');
 const {
   storeRefusal,
@@ -182,6 +183,10 @@ module.exports = async function handler(req, res) {
     } catch (err) {
       // The verifier failing to run is a server fault, not a bad signature.
       if (err?.code === 'verifier_unavailable') throw err;
+      // Ed25519 alone is refused whoever signed it
+      // (https://calimero-network.github.io/core/protocol/applications/#hybrid-publisher-signatures).
+      const hybrid = hybridSignatureRefusal(err);
+      if (hybrid) return res.status(hybrid.status).json(hybrid.body);
       return res.status(400).json({
         error: 'invalid_signature',
         message: err.message || 'Signature verification failed',
