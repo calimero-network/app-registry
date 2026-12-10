@@ -45,7 +45,6 @@ This document also outlines the security measures and configuration options for 
 ### **Dependency Security**
 
 - **npm Audit Integration** - Automated vulnerability scanning
-- **Snyk Security Scanning** - Advanced security analysis (optional)
 - **Regular Updates** - Dependency update workflows
 
 ## 🛡️ **Security Scanning**
@@ -65,22 +64,6 @@ pnpm audit --audit-level=moderate
 pnpm audit --json > audit-report.json
 ```
 
-#### **Snyk Security Scan**
-
-```bash
-# Install Snyk CLI
-npm install -g snyk
-
-# Authenticate with Snyk
-snyk auth
-
-# Run security scan
-snyk test --severity-threshold=high
-
-# Monitor dependencies
-snyk monitor
-```
-
 ### **GitHub Actions Integration**
 
 #### **Basic Security Check**
@@ -95,7 +78,6 @@ The basic CI workflow includes:
 The full CI workflow includes:
 
 - npm audit with detailed reporting
-- Snyk security scanning (requires token)
 - Vulnerability count checking
 - JSON report generation
 
@@ -128,32 +110,6 @@ const corsConfig = {
 };
 ```
 
-### **Snyk Configuration**
-
-#### **Setup Snyk Token**
-
-1. Create account at [snyk.io](https://snyk.io)
-2. Generate API token
-3. Add to GitHub repository secrets:
-   ```bash
-   # In GitHub repository settings
-   Settings > Secrets and variables > Actions
-   Add secret: SNYK_TOKEN
-   ```
-
-#### **Snyk Configuration File**
-
-Create `.snyk` file in project root:
-
-```yaml
-version: v1.25.0
-ignore:
-  'npm:package-name@version':
-    - path/to/vulnerable/file.js:
-        reason: 'Temporary ignore for development'
-        expires: 2024-12-31T00:00:00.000Z
-```
-
 ## 🚨 **Security Best Practices**
 
 ### **Code Security**
@@ -184,7 +140,6 @@ ignore:
 ### **Pre-Deployment**
 
 - [ ] Run `pnpm audit` and fix high/critical vulnerabilities
-- [ ] Review Snyk security report (if configured)
 - [ ] Check for exposed secrets in code
 - [ ] Verify CORS configuration
 - [ ] Test input validation
@@ -223,18 +178,6 @@ server.log.info({
 
 ### **Common Issues**
 
-#### **Snyk Authentication Error**
-
-```
-ERROR Authentication error (SNYK-0005)
-```
-
-**Solution**:
-
-1. Verify SNYK_TOKEN is set correctly
-2. Check token permissions
-3. Use `continue-on-error: true` in workflows
-
 #### **npm Audit Failures**
 
 ```
@@ -263,7 +206,6 @@ Access to fetch at 'http://localhost:8080' from origin 'http://localhost:3000' h
 
 - [OWASP Security Guidelines](https://owasp.org/)
 - [Node.js Security Best Practices](https://nodejs.org/en/docs/guides/security/)
-- [Snyk Documentation](https://docs.snyk.io/)
 - [npm Security](https://docs.npmjs.com/about-audit-reports)
 
 ## 🔄 **Security Updates**
