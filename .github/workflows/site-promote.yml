@@ -1,0 +1,138 @@
+name: Site promote
+
+# Puts a commit that staging has already run on production
+# (https://apps.calimero.network), after a reviewer approves it on the
+# `registry-site-production` environment. See RELEASING.md.
+#
+# Production is built from the same commit, not served from the staging
+# deployment itself. A staging deployment runs with VERCEL_ENV=preview, so its
+# API reads the PREVIEW_ storage variables (staging's Redis and bucket); served
+# on the production domain it would write production's traffic into staging's
+# store. Vercel rebuilds a non-production deployment when it is promoted
+# anyway. So this workflow builds the commit with production's variables
+# without assigning the domain (--skip-domain), checks that build, and then
+# promotes that exact build, which does not rebuild it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Full commit SHA on main that staging has run
+        required: true
+        type: string
+
+concurrency:
+  group: site-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  VERCEL_CLI: vercel@48.8.2
+
+jobs:
+  check:
+    name: Check the commit ran on staging
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    # Read-only use of the staging environment's Vercel credentials.
+    environment: registry-site-staging
+    env:
+      SHA: ${{ inputs.sha }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    outputs:
+      staging-url: ${{ steps.staging.outputs.url }}
+    steps:
+      - name: Validate the input
+        run: |
+          if ! [[ "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::sha must be a full 40-character lowercase commit SHA"
+            exit 1
+          fi
+
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: The commit is on main
+        run: |
+          if ! git merge-base --is-ancestor "$SHA" origin/main; then
+            echo "::error::$SHA is not on main"
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+
+      - name: Staging ran the commit
+        id: staging
+        run: |
+          url=$(npx --yes "$VERCEL_CLI" ls --environment staging --status READY --meta githubCommitSha="$SHA" --token="$VERCEL_TOKEN" | head -n 1)
+          if [ -z "$url" ]; then
+            echo "::error::No ready staging deployment of $SHA. Only a commit staging has run can be promoted."
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Staging deployment of $SHA: $url" >> "$GITHUB_STEP_SUMMARY"
+
+  promote:
+    name: Promote to production
+    needs: check
+    runs-on: ubuntu-latest
+    # Required reviewers with self-review prevented, main only.
+    environment:
+      name: registry-site-production
+      url: https://apps.calimero.network
+    env:
+      SHA: ${{ inputs.sha }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - name: Checkout the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.sha }}
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+
+      - name: Build the commit for production, without the domain
+        id: build
+        run: |
+          url=$(npx --yes "$VERCEL_CLI" deploy --prod --skip-domain --yes --token="$VERCEL_TOKEN" --meta githubCommitSha="$SHA")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke check the production build
+        env:
+          DEPLOYMENT_URL: ${{ steps.build.outputs.url }}
+        run: curl -fsS --retry 5 --retry-all-errors --retry-delay 5 "$DEPLOYMENT_URL/api/healthz"
+
+      - name: Promote that build to apps.calimero.network
+        env:
+          DEPLOYMENT_URL: ${{ steps.build.outputs.url }}
+        run: npx --yes "$VERCEL_CLI" promote "$DEPLOYMENT_URL" --yes --timeout 5m --token="$VERCEL_TOKEN"
+
+      - name: Smoke check production
+        env:
+          DEPLOYMENT_URL: ${{ steps.build.outputs.url }}
+          STAGING_URL: ${{ needs.check.outputs.staging-url }}
+        run: |
+          curl -fsS --retry 5 --retry-all-errors --retry-delay 5 https://apps.calimero.network/api/healthz
+          {
+            echo "Promoted $SHA to https://apps.calimero.network"
+            echo "- staging deployment: $STAGING_URL"
+            echo "- production deployment: $DEPLOYMENT_URL"
+            echo "- roll back: \`vercel rollback\` to the previous production deployment (RELEASING.md)"
+          } >> "$GITHUB_STEP_SUMMARY"
