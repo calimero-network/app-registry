@@ -10,7 +10,6 @@ A high-performance Fastify-based API server for the Calimero Registry (self-sove
 - **Ed25519 Verification**: Cryptographic signature validation
 - **Blob Storage**: Bundle `.mpk` binaries in a GCS bucket; manifests, indexes and counters in Redis
 - **SemVer Immutability**: A published `package@version` is never overwritten (except under `ALLOW_BUNDLE_OVERWRITE`, for migrations)
-- **Security Scanning**: Snyk integration for vulnerability detection
 
 ## 📦 Installation
 
