@@ -251,6 +251,7 @@ module.exports = {
   DenyListError,
   acceptDenyList,
   checkAgainstStored,
+  deniedKey,
   isDenied,
   readAll,
   signingPayload,
