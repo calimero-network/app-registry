@@ -1,0 +1,66 @@
+name: Site staging
+
+# Every merge to main deploys the registry site to Vercel's `staging`
+# environment (https://apps.staging.cloud.calimero.network) and nowhere else.
+# Production gets the same commit only through `site-promote.yml`, after a
+# reviewer approves. vercel.json turns Vercel's own Git deployments off, so
+# this workflow is the only thing that deploys a merge. See RELEASING.md.
+#
+# A staging deployment runs with VERCEL_ENV=preview, so the API reads only the
+# PREVIEW_-prefixed storage variables (shared/storage-env.js): staging's Redis
+# and bucket, never production's.
+
+on:
+  push:
+    branches: [main]
+
+# One deploy at a time; a newer merge waits for the running one.
+concurrency:
+  group: site-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  VERCEL_CLI: vercel@48.8.2
+
+jobs:
+  deploy:
+    name: Deploy to staging
+    runs-on: ubuntu-latest
+    # Holds VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID; main only.
+    environment:
+      name: registry-site-staging
+      url: https://apps.staging.cloud.calimero.network
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+
+      # Vercel builds the uploaded source with the staging environment's
+      # variables. The commit goes into the deployment's metadata, which is how
+      # site-promote.yml finds the staging deployment of a commit.
+      - name: Deploy this commit to staging
+        id: deploy
+        run: |
+          url=$(npx --yes "$VERCEL_CLI" deploy --target=staging --yes --token="$VERCEL_TOKEN" --meta githubCommitSha="$GITHUB_SHA")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Staging deployment of $GITHUB_SHA: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Smoke check
+        env:
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          curl -fsS --retry 5 --retry-all-errors --retry-delay 5 "$DEPLOYMENT_URL/api/healthz"
+          curl -fsS --retry 5 --retry-all-errors --retry-delay 5 https://apps.staging.cloud.calimero.network/api/healthz

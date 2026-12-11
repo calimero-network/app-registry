@@ -46,12 +46,13 @@ describe('vercel.json function region', () => {
   });
 });
 
+// A merge to main deploys staging through site-staging.yml, and production gets
+// that commit only through the reviewed site-promote.yml (RELEASING.md). If
+// Vercel's Git integration deployed main too, every merge would reach
+// production unreviewed.
 describe('vercel.json git deployments', () => {
-  test('only main deploys automatically', () => {
-    expect(config.git.deploymentEnabled).toEqual({
-      '**': false,
-      main: true,
-    });
+  test('no branch deploys through the Git integration', () => {
+    expect(config.git.deploymentEnabled).toBe(false);
   });
 });
 
