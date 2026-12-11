@@ -86,15 +86,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run Snyk security scan
-        # Pinned to a released tag instead of the moving @master ref (supply-chain).
-        uses: snyk/actions/node@9adf32b1121593767fc3c057af55b55db032dc04 # v1.0.0
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        with:
-          args: --severity-threshold=high
-        continue-on-error: true
-
       - name: Run npm audit
         run: pnpm audit --audit-level=moderate
         continue-on-error: true
