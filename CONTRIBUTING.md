@@ -274,7 +274,7 @@ All changes must pass:
 2. **Linting** (ESLint)
 3. **Type checking** (TypeScript)
 4. **Unit tests** (Jest/Vitest)
-5. **Security scanning** (Snyk, npm audit)
+5. **Security scanning** (npm audit)
 
 ## Automated Releases
 
