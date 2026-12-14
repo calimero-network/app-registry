@@ -1,18 +1,23 @@
 #!/usr/bin/env node
 /**
- * Trim every package to its newest BUNDLE_KEEP_VERSIONS (default 5) and delete
- * bundle binaries in the bucket that no version points at any more.
+ * Apply the retention rule (packages/backend/src/lib/bundle-storage-kv.js) to
+ * every package, and delete bundle binaries in the bucket that no version
+ * points at any more.
  *
- * Publishing prunes its own package from now on; this clears the backlog left
- * before that, and the orphans of versions deleted before deleteBundleVersion
- * also removed the GCS object.
+ * The rule: production (REGISTRY_ROLE unset) deletes no version; staging
+ * (REGISTRY_ROLE=staging) keeps the newest BUNDLE_KEEP_VERSIONS (default 5)
+ * unpromoted versions per package, every version production serves
+ * (PROMOTED_REGISTRY_URL, default https://apps.calimero.network) and every
+ * version on a signed deny-list. Publishing applies it to its own package;
+ * this clears the backlog. The orphan sweep deletes binaries only, never a
+ * version, on either registry.
  *
  * Report only unless --apply is given. Run from the repo root with the
  * backend's env (REDIS_URL + GCS_*):
  *
  *   node scripts/prune-old-versions.js            # dry run
  *   node scripts/prune-old-versions.js --apply    # delete
- *   BUNDLE_KEEP_VERSIONS=3 node scripts/prune-old-versions.js
+ *   REGISTRY_ROLE=staging node scripts/prune-old-versions.js
  */
 /* eslint-disable no-console */
 
@@ -62,6 +67,7 @@ const { kv } = require('../packages/backend/src/lib/kv-client');
 const {
   BundleStorageKV,
   keepVersions,
+  registryRole,
 } = require('../packages/backend/src/lib/bundle-storage-kv');
 
 const APPLY = process.argv.includes('--apply');
@@ -71,21 +77,23 @@ const ORPHAN_MIN_AGE_MS = 60 * 60 * 1000;
 
 async function main() {
   const keep = keepVersions();
-  if (!keep) {
-    console.error('BUNDLE_KEEP_VERSIONS=0 disables pruning; nothing to do.');
-    process.exit(1);
-  }
+  const role = registryRole();
   const store = new BundleStorageKV();
-  console.log(`Keeping the newest ${keep} version(s) per package.`);
+  console.log(
+    role === 'staging'
+      ? `Staging: keeping the newest ${keep || 'all'} unpromoted version(s) per package.`
+      : 'Production: no version is deleted; orphan binaries only.'
+  );
   console.log(APPLY ? 'APPLYING.\n' : 'Dry run (pass --apply to delete).\n');
 
-  // 1. Versions beyond the newest `keep`.
+  // 1. Versions the retention rule drops (none on production).
   const live = new Set();
   let staleCount = 0;
   for (const pkg of (await store.getAllBundles()).sort()) {
     const versions = await store.getBundleVersions(pkg);
-    versions.slice(0, keep).forEach(v => live.add(`${pkg}/${v}`));
-    const stale = versions.slice(keep);
+    const stale = await store.prunableVersions(pkg, keep);
+    const dropped = new Set(stale);
+    versions.filter(v => !dropped.has(v)).forEach(v => live.add(`${pkg}/${v}`));
     if (!stale.length) continue;
     staleCount += stale.length;
     console.log(

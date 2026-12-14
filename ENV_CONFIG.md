@@ -19,7 +19,11 @@ VERCEL=1                    # Set automatically by Vercel (enables Redis)
 # indexes and counters stay in Redis. Objects are written to {GCS_PREFIX}/{package}/{version}.mpk
 GCS_BUCKET=calimero-app-registry  # Bucket name (required to read/write binaries)
 GCS_PREFIX=bundles                # Object key prefix (default: bundles)
-BUNDLE_KEEP_VERSIONS=5            # Versions kept per package; older ones are deleted on publish (0 = keep all)
+# Retention (RELEASING.md, "Retention"): production deletes no version. Only
+# REGISTRY_ROLE=staging deletes, and only unpromoted, undenied versions.
+REGISTRY_ROLE=                    # "staging" on the staging registry; unset (or anything else) = production
+BUNDLE_KEEP_VERSIONS=5            # Staging only: unpromoted versions kept per package (0 = keep all)
+PROMOTED_REGISTRY_URL=https://apps.calimero.network  # Staging only: production, read to tell promoted versions
 # Direct uploads (POST /api/bundles/upload-url) stage .mpk files under uploads/ in the
 # same bucket via signed URLs. CLI/CI uploads need no bucket CORS. Optionally add a lifecycle
 # rule deleting objects under uploads/ after 1 day to sweep abandoned uploads.

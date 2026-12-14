@@ -30,16 +30,81 @@ const TOMBSTONE_SET = 'bundle-tombstones';
 
 const MGET_CHUNK = 1000;
 
-// Every publish keeps only this many newest versions of its package; older
-// ones are deleted (manifest, binary, indexes) so a package republished on
-// every SDK bump cannot grow Redis and the bucket without bound. 0 disables.
+// Retention (release process, decided 2026-12-10):
+//   - production deletes nothing;
+//   - staging keeps the newest BUNDLE_KEEP_VERSIONS (default 5) versions of a
+//     package that were never promoted, and deletes older unpromoted ones;
+//     a version production also serves (promoted) is never deleted here;
+//   - neither registry ever deletes a version on a signed deny-list.
+// REGISTRY_ROLE=staging selects the staging rule; anything else, unset
+// included, is production. BUNDLE_KEEP_VERSIONS=0 disables pruning on staging.
 const DEFAULT_KEEP_VERSIONS = 5;
+const DEFAULT_PROMOTED_REGISTRY_URL = 'https://apps.calimero.network';
+const PROMOTED_LOOKUP_TIMEOUT_MS = 10 * 1000;
+
+// Written by the signed deny-list (api/lib/deny-list.js, deniedKey).
+const deniedKey = (pkg, version) => `bundle-denied:${pkg}/${version}`;
 
 function keepVersions(env = process.env) {
   const raw = env.BUNDLE_KEEP_VERSIONS;
   if (raw === undefined || raw === '') return DEFAULT_KEEP_VERSIONS;
   const n = Number(raw);
   return Number.isInteger(n) && n >= 0 ? n : DEFAULT_KEEP_VERSIONS;
+}
+
+/** 'staging' only when REGISTRY_ROLE says so; every other value deletes nothing. */
+function registryRole(env = process.env) {
+  return String(env.REGISTRY_ROLE || '')
+    .trim()
+    .toLowerCase() === 'staging'
+    ? 'staging'
+    : 'production';
+}
+
+/**
+ * The versions production serves for `pkg`, read from its public list
+ * (the same read the apps release plan uses). Returns null when production
+ * cannot be read: the caller then deletes nothing, never guesses.
+ */
+async function promotedVersions(pkg, env = process.env, fetchImpl = fetch) {
+  const base = (
+    env.PROMOTED_REGISTRY_URL || DEFAULT_PROMOTED_REGISTRY_URL
+  ).replace(/\/+$/, '');
+  const url = `${base}/api/bundles?${new URLSearchParams({
+    package: pkg,
+    all_versions: 'true',
+  })}`;
+  try {
+    const res = await fetchImpl(url, {
+      signal: AbortSignal.timeout(PROMOTED_LOOKUP_TIMEOUT_MS),
+    });
+    if (!res.ok) return null;
+    const body = await res.json();
+    if (!Array.isArray(body)) return null;
+    return new Set(
+      body
+        .filter(b => b && b.package === pkg && typeof b.appVersion === 'string')
+        .map(b => b.appVersion)
+    );
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The staging rule as a pure function. `versions` is newest first. Promoted
+ * and denied versions are kept and do not count; of the rest, the newest
+ * `keep` are kept and the older ones returned. Never returns every version
+ * (deleting the last one retires the name, see deleteBundleVersion).
+ */
+function selectPrunable(versions, { keep, promoted, denied }) {
+  if (!keep || keep < 1) return [];
+  const unpromoted = versions.filter(v => !promoted.has(v) && !denied.has(v));
+  const prunable = unpromoted.slice(keep);
+  if (prunable.length && prunable.length === versions.length) {
+    return prunable.slice(1);
+  }
+  return prunable;
 }
 
 // A binary with no manifest younger than this may be a publish still between
@@ -634,29 +699,55 @@ class BundleStorageKV {
   }
 
   /**
-   * Make room for a new version BEFORE it is stored, so a publish never needs
-   * the space of keep + 1 versions (on a full Redis that extra version is the
-   * write that fails). Leaves keep - 1 existing versions; the new one makes
-   * keep. Never empties the package: deleting its last version retires the
-   * name (deleteBundleVersion), which would refuse every later publish. Does
-   * nothing for a version that already exists (a refused duplicate or an
-   * overwrite), since that publish adds nothing.
+   * The versions of `pkg` the retention rule would delete now, keeping the
+   * newest `keep` unpromoted ones (see the rule at the top of this file).
+   * Production, an unreadable production list, or keep 0: none.
    */
-  async makeRoomFor(pkg, version, keep = keepVersions()) {
-    if (!keep) return [];
-    if (await this.bundleExists(pkg, version)) return [];
-    return this.pruneOldVersions(pkg, Math.max(keep - 1, 1));
+  async prunableVersions(
+    pkg,
+    keep = keepVersions(),
+    { env = process.env, fetchImpl = fetch } = {}
+  ) {
+    if (registryRole(env) !== 'staging') return [];
+    if (!keep || keep < 1) return [];
+    const versions = await this.getBundleVersions(pkg);
+    if (versions.length <= keep) return [];
+    const promoted = await promotedVersions(pkg, env, fetchImpl);
+    if (!promoted) return [];
+    const denied = new Set();
+    for (const v of versions) {
+      if (await kv.get(deniedKey(pkg, v))) denied.add(v);
+    }
+    return selectPrunable(versions, { keep, promoted, denied });
   }
 
   /**
-   * Delete every version of `pkg` older than its newest `keep` (semver order,
-   * as getBundleVersions returns them). Returns the deleted versions. Always
-   * leaves at least one version (see makeRoomFor). One failed delete is logged
-   * and skipped, never thrown: a prune must not fail the publish around it.
+   * Make room for a new version BEFORE it is stored, so a publish never needs
+   * the space of one version over the limit (on a full Redis that extra
+   * version is the write that fails). Leaves keep - 1 unpromoted versions;
+   * the new one makes keep. A new version production already serves (a
+   * reseed) takes no unpromoted slot. Never empties the package. Does
+   * nothing for a version that already exists (a refused duplicate or an
+   * overwrite), since that publish adds nothing.
    */
-  async pruneOldVersions(pkg, keep = keepVersions()) {
-    if (!keep || keep < 1) return [];
-    const stale = (await this.getBundleVersions(pkg)).slice(keep);
+  async makeRoomFor(pkg, version, keep = keepVersions(), opts = {}) {
+    if (!keep) return [];
+    if (registryRole(opts.env) !== 'staging') return [];
+    if (await this.bundleExists(pkg, version)) return [];
+    const env = opts.env || process.env;
+    const promoted = await promotedVersions(pkg, env, opts.fetchImpl || fetch);
+    if (!promoted) return [];
+    const slot = promoted.has(version) ? keep : Math.max(keep - 1, 1);
+    return this.pruneOldVersions(pkg, slot, opts);
+  }
+
+  /**
+   * Delete what the retention rule selects (prunableVersions). Returns the
+   * deleted versions. One failed delete is logged and skipped, never thrown:
+   * a prune must not fail the publish around it.
+   */
+  async pruneOldVersions(pkg, keep = keepVersions(), opts = {}) {
+    const stale = await this.prunableVersions(pkg, keep, opts);
     const deleted = [];
     for (const version of stale) {
       try {
@@ -702,4 +793,12 @@ class BundleStorageKV {
   }
 }
 
-module.exports = { BundleStorageKV, keepVersions, DEFAULT_KEEP_VERSIONS };
+module.exports = {
+  BundleStorageKV,
+  deniedKey,
+  keepVersions,
+  registryRole,
+  promotedVersions,
+  selectPrunable,
+  DEFAULT_KEEP_VERSIONS,
+};
