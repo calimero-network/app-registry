@@ -335,6 +335,7 @@ The registry frontend ships a built-in **Docs** page (`/docs`) covering:
 
 - [Calimero docs](https://calimero-network.github.io/core/)
 - [Publishing guide](PUBLISHING.md) - building, signing, and releasing from CI
+- [Releasing the registry site](RELEASING.md) - a merge deploys staging; production gets the same commit on a reviewed promotion
 - [meroctl reference](https://calimero-network.github.io/core/operate/meroctl/) - building, signing and publishing an app
 - [GitHub](https://github.com/calimero-network/app-registry)
 - [Issues](https://github.com/calimero-network/app-registry/issues)
