@@ -10,6 +10,8 @@ const os = require('os');
 const path = require('path');
 const busboy = require('busboy');
 const tar = require('tar');
+const { kv } = require('#api-lib/kv-client');
+const { isDenied, DENIED_RESPONSE } = require('#api-lib/deny-list');
 const {
   BundleStorageKV,
 } = require('@calimero-network/registry-backend/src/lib/bundle-storage-kv');
@@ -309,6 +311,11 @@ module.exports = async function handler(req, res) {
         message:
           'This package name or version has been deleted and cannot be re-published.',
       });
+    }
+    // A version on a signed deny-list was never promoted: it must not come
+    // back, here or on the other registry (api/lib/deny-list.js).
+    if (await isDenied(kv, bundleManifest.package, bundleManifest.appVersion)) {
+      return res.status(409).json(DENIED_RESPONSE);
     }
 
     const incomingKey = getPublicKeyFromManifest(bundleManifest);

@@ -363,6 +363,8 @@ function validatePublicKey(pubkey) {
 module.exports = {
   MANIFEST_SIGNING_DOMAIN,
   canonicalizeJSON,
+  decodePublicKey,
+  signerIdForPublicKey,
   getPublicKeyFromManifest,
   isAllowedOwner,
   getOwnerKeys,

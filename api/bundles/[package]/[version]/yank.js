@@ -5,6 +5,7 @@
  *
  * The package author, an admin or owner of the organization the package belongs
  * to, or a site admin can yank/unyank.
+ * A version on the signed deny-list (api/lib/deny-list.js) cannot be unyanked.
  * Yanked versions remain accessible at GET /api/bundles/:package/:version
  * so existing installs are not broken.
  */
@@ -20,6 +21,7 @@ const {
 const { kv } = require('#api-lib/kv-client');
 const { packageOrgId, isPrivatePackage } = require('#api-lib/package-records');
 const { appendAudit } = require('#api-lib/org-audit');
+const { isDenied } = require('#api-lib/deny-list');
 
 // Scoped packages (@org/name) are allowed; bare path traversal sequences are not.
 const PKG_RE = /^(?:@[\w.-]+\/)?[\w.+-]+$/;
@@ -79,6 +81,15 @@ module.exports = async function handler(req, res) {
     return res.status(403).json({
       error: 'not_owner',
       message: NOT_OWNER_MESSAGE,
+    });
+  }
+
+  // A version on a signed deny-list stays yanked: the list is append-only and
+  // its signer, not a registry account, decides what is on it.
+  if (!body.yanked && (await isDenied(kv, pkg, version))) {
+    return res.status(409).json({
+      error: 'version_denied',
+      message: 'This version is on a signed deny-list and cannot be unyanked.',
     });
   }
 

@@ -355,6 +355,23 @@ describe('a deleted name cannot be re-published (tombstone)', () => {
     expect(res.statusCode).toBe(409);
     expect(res.body.error).toBe('name_retired');
   });
+
+  test('a version on a signed deny-list is refused (api/lib/deny-list.js)', async () => {
+    // What acceptDenyList writes for each entry.
+    store.set(`bundle-denied:${PKG}/1.1.0`, 'did:key:z6Mkexample');
+
+    const res = makeRes();
+    await pushHandler(
+      {
+        method: 'POST',
+        body: publishableManifest({ appVersion: '1.1.0' }),
+        headers: { 'x-test-user': OWNER },
+      },
+      res
+    );
+    expect(res.statusCode).toBe(409);
+    expect(res.body.error).toBe('version_denied');
+  });
 });
 
 describe('a new asset re-opens review on an approved package (finding #12)', () => {
