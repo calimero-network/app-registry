@@ -1,5 +1,6 @@
 // Use require in CJS (Jest/Node) to avoid dynamic import under Jest VM
 let ed25519;
+let mlDsa65;
 const crypto = require('crypto');
 const canonicalize = require('canonicalize');
 const multibase = require('multibase');
@@ -30,6 +31,34 @@ async function initEd25519() {
     }
   }
   return ed25519;
+}
+
+// Load @noble/post-quantum's ML-DSA-65, the post-quantum half of a hybrid
+// manifest signature; ESM-only, so loaded as @noble/ed25519 is.
+async function initMlDsa() {
+  if (!mlDsa65) {
+    let mod;
+    try {
+      mod =
+        typeof require !== 'undefined'
+          ? require('@noble/post-quantum/ml-dsa.js')
+          : await import('@noble/post-quantum/ml-dsa.js');
+    } catch (err) {
+      if (
+        err?.code !== 'ERR_REQUIRE_ESM' &&
+        err?.code !== 'ERR_REQUIRE_ASYNC_MODULE'
+      ) {
+        throw verifierUnavailable(err);
+      }
+      try {
+        mod = await import('@noble/post-quantum/ml-dsa.js');
+      } catch (importErr) {
+        throw verifierUnavailable(importErr);
+      }
+    }
+    mlDsa65 = mod.ml_dsa65;
+  }
+  return mlDsa65;
 }
 
 /**
@@ -292,11 +321,116 @@ const MANIFEST_SIGNING_DOMAIN = Buffer.from(
 );
 
 /**
+ * The hybrid signature `ed25519+ml-dsa-65` every manifest must carry beside its
+ * Ed25519 one (`signature.hybrid`), as core's `calimero-bundle` writes it: one
+ * key seed makes both halves, and both sign
+ * SHA-256(MANIFEST_HYBRID_SIGNING_DOMAIN || canonical bytes). See
+ * https://calimero-network.github.io/core/protocol/applications/#hybrid-publisher-signatures
+ */
+const HYBRID_ALGORITHM = 'ed25519+ml-dsa-65';
+const HYBRID_PUBLIC_KEY_BYTES = 32 + 1952;
+const HYBRID_SIGNATURE_BYTES = 64 + 3309;
+const MANIFEST_HYBRID_SIGNING_DOMAIN = Buffer.from(
+  'calimero.bundle.manifest.v2\0',
+  'utf8'
+);
+
+/** The `code` of the error verifyManifest throws for a manifest without one. */
+const HYBRID_SIGNATURE_REQUIRED = 'hybrid_signature_required';
+
+/**
+ * A manifest signed by Ed25519 alone (published before core 1.0.0-rc.41, or
+ * stripped of `signature.hybrid`). Refused whoever signed it: routes answer
+ * `403 hybrid_signature_required` (hybridSignatureRefusal).
+ */
+function hybridSignatureRequired() {
+  const err = new Error(
+    'A hybrid (ed25519+ml-dsa-65) signature is required: sign the bundle with `meroctl app sign` from core 1.0.0-rc.41 or later (it adds signature.hybrid).'
+  );
+  err.code = HYBRID_SIGNATURE_REQUIRED;
+  return err;
+}
+
+/**
+ * The response for an error verifyManifest threw because the manifest has no
+ * hybrid signature, `{ status: 403, body }`, or null for any other error.
+ */
+function hybridSignatureRefusal(err) {
+  if (err?.code !== HYBRID_SIGNATURE_REQUIRED) return null;
+  return {
+    status: 403,
+    body: { error: HYBRID_SIGNATURE_REQUIRED, message: err.message },
+  };
+}
+
+/**
+ * Check `manifest.signature.hybrid`, which every manifest must carry: its
+ * algorithm, a key whose Ed25519 half is `ed25519Key`, and both halves over
+ * the hybrid payload. Throws hybridSignatureRequired without one.
+ */
+async function verifyHybridSignature(manifest, canonicalBytes, ed25519Key) {
+  const hybrid = manifest.signature.hybrid;
+  if (hybrid === undefined || hybrid === null) {
+    throw hybridSignatureRequired();
+  }
+  if (!hybrid || typeof hybrid !== 'object' || Array.isArray(hybrid)) {
+    throw new Error('Malformed hybrid signature');
+  }
+  if (hybrid.algorithm !== HYBRID_ALGORITHM) {
+    throw new Error('Unsupported hybrid signature algorithm');
+  }
+  const key = decodeStrictBase64url(
+    hybrid.publicKey,
+    HYBRID_PUBLIC_KEY_BYTES,
+    'hybrid public key'
+  );
+  const signature = decodeStrictBase64url(
+    hybrid.signature,
+    HYBRID_SIGNATURE_BYTES,
+    'hybrid signature'
+  );
+  if (!key.subarray(0, 32).equals(ed25519Key)) {
+    throw new Error(
+      "The hybrid key's Ed25519 half is not the signature's public key"
+    );
+  }
+  const payload = crypto
+    .createHash('sha256')
+    .update(MANIFEST_HYBRID_SIGNING_DOMAIN)
+    .update(canonicalBytes)
+    .digest();
+  const ed25519Module = await initEd25519();
+  const mlDsa = await initMlDsa();
+  if (
+    !verifyStrict(
+      ed25519Module,
+      signature.subarray(0, 64),
+      payload,
+      key.subarray(0, 32)
+    )
+  ) {
+    throw new Error('Invalid hybrid signature');
+  }
+  let ok = false;
+  try {
+    ok = mlDsa.verify(
+      new Uint8Array(signature.subarray(64)),
+      new Uint8Array(payload),
+      new Uint8Array(key.subarray(32))
+    );
+  } catch {
+    ok = false;
+  }
+  if (!ok) throw new Error('Invalid hybrid signature');
+}
+
+/**
  * Verify manifest signature (matches mero-sign flow).
  * 1. Remove signature and all _*-prefixed keys.
  * 2. RFC 8785 canonicalize -> canonical bytes.
  * 3. Signing payload = SHA-256(MANIFEST_SIGNING_DOMAIN || canonical bytes).
  * 4. Ed25519 verify(signature, payload, publicKey); publicKey/signature are strict base64url.
+ * 5. `signature.hybrid`, required, both of its halves (verifyHybridSignature).
  */
 async function verifyManifest(manifest) {
   const { algorithm, publicKey, signature } = manifest?.signature ?? {};
@@ -347,6 +481,12 @@ async function verifyManifest(manifest) {
     );
   }
 
+  await verifyHybridSignature(
+    manifest,
+    canonicalBytes,
+    decodePublicKey(publicKey)
+  );
+
   return true;
 }
 
@@ -386,7 +526,11 @@ function validatePublicKey(pubkey) {
 }
 
 module.exports = {
+  HYBRID_ALGORITHM,
+  HYBRID_SIGNATURE_REQUIRED,
+  MANIFEST_HYBRID_SIGNING_DOMAIN,
   MANIFEST_SIGNING_DOMAIN,
+  hybridSignatureRefusal,
   canonicalizeJSON,
   getPublicKeyFromManifest,
   isAllowedOwner,

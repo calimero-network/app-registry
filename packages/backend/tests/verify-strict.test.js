@@ -1,10 +1,16 @@
 /**
  * The registry must refuse every manifest a node refuses: core verifies with
  * ed25519-dalek `verify_strict` and requires `signerId` to be the signing key.
+ * A manifest that verifies here also carries the hybrid signature every
+ * manifest needs (verify-hybrid.test.js), so the Ed25519 check is what decides.
  */
 
 const crypto = require('crypto');
-const { didKey, signingPayload } = require('./helpers/ed25519-helper');
+const {
+  didKey,
+  hybridSignature,
+  signingPayload,
+} = require('./helpers/ed25519-helper');
 
 const ed25519 = () => import('@noble/ed25519');
 
@@ -37,7 +43,12 @@ const leBytes = n => {
 const leNumber = bytes =>
   BigInt(`0x${Buffer.from(bytes).reverse().toString('hex')}`);
 
-function signed(publicKey, signature, signerId = didKey(publicKey)) {
+function signed(
+  publicKey,
+  signature,
+  signerId = didKey(publicKey),
+  hybrid = undefined
+) {
   return {
     ...MANIFEST,
     signerId,
@@ -45,6 +56,7 @@ function signed(publicKey, signature, signerId = didKey(publicKey)) {
       algorithm: 'ed25519',
       publicKey: b64u(publicKey),
       signature: b64u(signature),
+      ...(hybrid && { hybrid }),
     },
   };
 }
@@ -75,8 +87,11 @@ describe.each(Object.entries(VERIFIERS))('%s', (_name, verifier) => {
     const publicKey = Buffer.from(await ed.getPublicKeyAsync(secretKey));
     const unsigned = { ...MANIFEST, signerId: didKey(publicKey) };
     const signature = await ed.signAsync(signingPayload(unsigned), secretKey);
+    const hybrid = await hybridSignature(unsigned, { secretKey, publicKey });
     await expect(
-      verifier.verifyManifest(signed(publicKey, signature))
+      verifier.verifyManifest(
+        signed(publicKey, signature, unsigned.signerId, hybrid)
+      )
     ).resolves.toBe(true);
   });
 
@@ -139,7 +154,8 @@ describe.each(Object.entries(VERIFIERS))('%s', (_name, verifier) => {
     const publicKey = Buffer.from(await ed.getPublicKeyAsync(secretKey));
     const unsigned = { ...MANIFEST, signerId: didKey(publicKey) };
     const signature = await ed.signAsync(signingPayload(unsigned), secretKey);
-    const manifest = signed(publicKey, signature);
+    const hybrid = await hybridSignature(unsigned, { secretKey, publicKey });
+    const manifest = signed(publicKey, signature, unsigned.signerId, hybrid);
     await expect(verifier.verifyManifest(manifest)).resolves.toBe(true);
     await expect(
       verifier.verifyManifest({ ...manifest, appVersion: '9.9.9' })
@@ -152,8 +168,9 @@ describe.each(Object.entries(VERIFIERS))('%s', (_name, verifier) => {
     const publicKey = Buffer.from(await ed.getPublicKeyAsync(secretKey));
     const unsigned = { ...MANIFEST, signerId: didKey(publicKey) };
     const signature = await ed.signAsync(signingPayload(unsigned), secretKey);
+    const hybrid = await hybridSignature(unsigned, { secretKey, publicKey });
     const manifest = {
-      ...signed(publicKey, signature),
+      ...signed(publicKey, signature, unsigned.signerId, hybrid),
       _publishedAt: '2026-01-01T00:00:00.000Z',
       _binary: 'abcd',
     };
@@ -185,7 +202,8 @@ describe.each(Object.entries(VERIFIERS))('%s', (_name, verifier) => {
       const sig = Buffer.from(
         await ed.signAsync(signingPayload(unsigned), secretKey)
       );
-      const { signature } = signed(publicKey, sig);
+      const hybrid = await hybridSignature(unsigned, { secretKey, publicKey });
+      const { signature } = signed(publicKey, sig, unsigned.signerId, hybrid);
       return { ...unsigned, signature: tweak(signature) };
     }
 

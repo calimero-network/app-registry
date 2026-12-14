@@ -29,6 +29,8 @@ jest.mock('../src/lib/bundle-integrity', () => ({
 }));
 
 jest.mock('../../../api/lib/verify', () => ({
+  hybridSignatureRefusal: jest.requireActual('../../../api/lib/verify')
+    .hybridSignatureRefusal,
   verifyManifest: jest.fn().mockResolvedValue(undefined),
   getPublicKeyFromManifest: jest.fn().mockReturnValue('mock-pubkey'),
   isAllowedOwner: jest.fn().mockReturnValue(true),

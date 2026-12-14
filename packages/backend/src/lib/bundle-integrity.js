@@ -225,11 +225,24 @@ function referencedArtifacts(manifest) {
   return refs;
 }
 
+// The hybrid signature too: the archive's manifest must carry the very hybrid
+// signature that was pushed and verified, as nodes verify the archive's.
 function sameSignature(a, b) {
   const x = normalizeSignature(a);
   const y = normalizeSignature(b);
+  const hx = a?.hybrid ?? null;
+  const hy = b?.hybrid ?? null;
   return (
-    !!x && !!y && x.alg === y.alg && x.pubkey === y.pubkey && x.sig === y.sig
+    !!x &&
+    !!y &&
+    x.alg === y.alg &&
+    x.pubkey === y.pubkey &&
+    x.sig === y.sig &&
+    (hx === null) === (hy === null) &&
+    (hx === null ||
+      (hx.algorithm === hy.algorithm &&
+        hx.publicKey === hy.publicKey &&
+        hx.signature === hy.signature))
   );
 }
 

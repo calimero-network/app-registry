@@ -312,7 +312,7 @@ export default function DocsPage() {
       │  meroctl app pack --key ...   │  (builds, signs, packs)      │
       │                               │                              │
       │──── meroctl app publish ─────▶│                              │
-      │                               │  verify Ed25519 signature    │
+      │                               │  verify hybrid signature     │
       │                               │  check signer owns package   │
       │                               │  store manifest + binary     │
       │                               │                              │
@@ -335,7 +335,7 @@ export default function DocsPage() {
                 {
                   icon: Package,
                   title: 'Registry API',
-                  desc: 'Validates every Ed25519 signature on upload, pins the signer per package, and serves manifests and binaries.',
+                  desc: 'Validates every signature (Ed25519 and the post-quantum hybrid one) on upload, pins the signer per package, and serves manifests and binaries.',
                 },
                 {
                   icon: BookOpen,
@@ -377,8 +377,11 @@ export default function DocsPage() {
               <Code>bundle push</Code> are all replaced by <Code>meroctl</Code>{' '}
               (1.0.0-rc.24 or later). Key generation and signing are{' '}
               <Code>meroctl app signer</Code> and <Code>meroctl app sign</Code>,
-              and existing key files keep working, so nothing you signed before
-              stops verifying.
+              and existing key files keep working. A bundle signed before core
+              1.0.0-rc.41 carries no post-quantum hybrid signature: the registry
+              refuses to publish it (<Code>403 hybrid_signature_required</Code>)
+              and nodes refuse to install it, so re-sign it with{' '}
+              <Code>meroctl app sign</Code> from 1.0.0-rc.41 or later.
             </Note>
           </div>
         </section>
@@ -461,7 +464,12 @@ export default function DocsPage() {
   "signature": {
     "algorithm": "ed25519",
     "publicKey": "hp6BeiDHt5vg-Bk7-RlRMAovynWBRH_BX9i_UZ6hxag",
-    "signature": "QKx67a5piF9aHk4Ze_1Nj8sb..."
+    "signature": "QKx67a5piF9aHk4Ze_1Nj8sb...",
+    "hybrid": {
+      "algorithm": "ed25519+ml-dsa-65",
+      "publicKey": "hp6BeiDHt5vg-Bk7-RlRMAovynWBRH_BX9i_UZ6hxag...",
+      "signature": "..."
+    }
   }
 }`}</CodeBlock>
             <P>
@@ -675,8 +683,10 @@ meroctl app publish apps/kv-store/logic/dist/<package>-<version>.mpk   # 5. push
           <div className='space-y-4'>
             <P>
               Every <Code>.mpk</Code> carries an Ed25519 signature over its{' '}
-              <Code>manifest.json</Code>. The signature is not only tamper
-              protection: together with the package id it{' '}
+              <Code>manifest.json</Code> and, beside it, a post-quantum hybrid
+              signature (<Code>ed25519+ml-dsa-65</Code>) made from the same key;
+              both are required. The signature is not only tamper protection:
+              together with the package id it{' '}
               <strong className='text-neutral-200'>
                 determines the app&apos;s identity on every node
               </strong>
@@ -769,19 +779,30 @@ meroctl app signer id my-key.json`}</CodeBlock>
          │
          ▼  Ed25519 sign(hash, private_key)
          │
+         ▼  and the hybrid signature: Ed25519 and ML-DSA-65 (from the
+         │  same key) each sign SHA-256 of "calimero.bundle.manifest.v2\\0"
+         │  followed by the canonical bytes
+         │
          ▼  Inject the signature block and the derived signerId:
             "signerId": "did:key:z6Mk...",
             "signature": {
               "algorithm": "ed25519",
               "publicKey": "base64url-32-bytes",
-              "signature": "base64url-64-bytes"
+              "signature": "base64url-64-bytes",
+              "hybrid": {
+                "algorithm": "ed25519+ml-dsa-65",
+                "publicKey": "base64url-1984-bytes",
+                "signature": "base64url-3373-bytes"
+              }
             }`}</Diagram>
             <P>
               <Code>meroctl app pack</Code> does this as part of packaging.{' '}
               <Code>meroctl app sign</Code> does it to an existing{' '}
               <Code>manifest.json</Code> in place, which is what a metadata edit
               needs. The registry re-runs the exact same process on every
-              upload; a mismatch returns <Code>400 invalid_signature</Code>.
+              upload; a mismatch returns <Code>400 invalid_signature</Code>, and
+              a manifest without the hybrid signature{' '}
+              <Code>403 hybrid_signature_required</Code>.
             </P>
           </div>
         </section>
@@ -1577,6 +1598,9 @@ meroctl app install --path dist/com.example.my-app-1.2.4.mpk`}</CodeBlock>
         │
         ▼  Ed25519 verify(sig, hash, pubkey)
         │
+        ▼  hybrid: both halves (Ed25519, ML-DSA-65) verify over the
+        │  v2 payload; a manifest without one is refused
+        │
         ├── ✓ VALID   → SHA-256 each wasm against its manifest hash
         │              → derive ApplicationId from package + signerId
         │              → mount WASM, start app
@@ -1587,7 +1611,10 @@ meroctl app install --path dist/com.example.my-app-1.2.4.mpk`}</CodeBlock>
             <FieldList
               width='sm:w-36'
               rows={[
-                ['Algorithm', 'Must be ed25519. Nothing else is accepted.'],
+                [
+                  'Algorithm',
+                  'Must be ed25519, with a signature.hybrid of ed25519+ml-dsa-65 whose Ed25519 half is the same key. Nothing else is accepted.',
+                ],
                 [
                   'Key length',
                   'The public key must decode to exactly 32 bytes and the signature to 64.',
