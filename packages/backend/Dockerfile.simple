@@ -11,7 +11,7 @@
 # already node:24-alpine — this is the one docker-compose.yml uses, so the
 # breakage was local-dev-only and would have surfaced as a runtime error
 # nobody could reproduce in CI.
-FROM node:24-alpine
+FROM node:25-alpine
 
 # Install pnpm
 RUN npm install -g pnpm
