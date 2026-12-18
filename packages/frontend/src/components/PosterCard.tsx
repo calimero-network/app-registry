@@ -11,7 +11,7 @@ import { ArrowUpRight } from 'lucide-react';
  *
  * ⚠️ THE POSTERS ARE DELIBERATELY THEME-INDEPENDENT. A poster is a printed
  * object: it keeps its own paper and ink in both themes. They are
- * calimero.network's panels — charcoal paper, lime line-art, near-white type
+ * calimero.network's panels — graphite paper, Azure line-art, near-white type
  * — so on a light page they read as the landing's dark bands do, and on a
  * dark page as one of its cards.
  */
@@ -47,13 +47,14 @@ type Palette = {
   ink: string;
 };
 
-// One palette, the landing's: the variants differ by their drawing, not by
-// colour, the way calimero.network's illustrations do.
+// One palette: a graphite panel with Azure line-art (brand book v1.5's dark
+// colours), the same in both themes. The variants differ by their drawing,
+// not by colour.
 const CHARCOAL: Palette = {
   from: '#1f1e22',
   to: '#141316',
   paper: '#2a282e',
-  mark: '#a5ff11',
+  mark: '#4d9bff',
   ink: '#fcfcfc',
 };
 
@@ -112,20 +113,20 @@ export function PosterCard({
 
       <span className='relative flex h-full max-w-[34rem] flex-col justify-end gap-2 p-6 sm:p-9'>
         <span
-          className='text-[13px] font-normal uppercase tracking-[0.28em]'
+          className='font-mono text-[13px] font-medium uppercase tracking-[0.06em]'
           style={{ color: p.mark }}
         >
           {poster.eyebrow}
         </span>
         <span
-          className='text-[26px] font-black uppercase leading-[1.05] tracking-[0.01em] sm:text-[36px]'
+          className='font-display text-[26px] font-bold leading-[1.05] sm:text-[36px]'
           style={{ color: p.ink }}
         >
           {poster.title}
         </span>
         <span
-          className='text-[15.5px] font-light leading-relaxed sm:text-[17px]'
-          style={{ color: p.ink, opacity: 0.75 }}
+          className='text-[16px] leading-relaxed sm:text-[17px]'
+          style={{ color: '#d4d4d4' }}
         >
           {poster.body}
         </span>
@@ -134,11 +135,10 @@ export function PosterCard({
           {poster.chips.map(chip => (
             <span
               key={chip}
-              className='border px-2 py-1 text-[11.5px] font-bold uppercase leading-none tracking-[0.15em]'
+              className='rounded-full border px-2.5 py-1 text-[12px] font-medium leading-none'
               style={{
                 color: p.ink,
-                borderColor: 'rgb(252 252 252 / 0.25)',
-                opacity: 0.8,
+                borderColor: 'rgb(252 252 252 / 0.3)',
               }}
             >
               {chip}
@@ -149,10 +149,7 @@ export function PosterCard({
         {/* A span, not a button: the entire slide is already one link, and a
             control inside it would be a second tab stop pointing at the same
             place. */}
-        <span
-          className='mt-3 inline-flex w-fit items-center gap-2 px-5 py-3 text-[13px] font-bold uppercase tracking-[0.15em] text-[#131215] transition-shadow duration-300 group-hover:shadow-[0_0_20px_0_rgba(165,255,17,0.45)]'
-          style={{ background: p.mark }}
-        >
+        <span className='mt-3 inline-flex min-h-[44px] w-fit items-center gap-2 rounded-lg bg-[#2b6be4] px-5 text-[15px] font-semibold text-white transition-colors duration-150 group-hover:bg-[#2760cd]'>
           {poster.cta}
           <ArrowUpRight className='h-4 w-4' aria-hidden='true' />
         </span>
@@ -163,7 +160,7 @@ export function PosterCard({
   // `overflow-hidden` on the anchor is what actually clips the artwork to the
   // radius — the SVG is a rectangle and would otherwise square off the corners.
   const className =
-    'group relative flex h-full w-full flex-col overflow-hidden border border-line ' +
+    'group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-line ' +
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/60';
 
   if (poster.internal) {

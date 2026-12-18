@@ -65,7 +65,7 @@ export function GlobalSearch({
         placeholder='Search apps'
         aria-label='Search apps'
         data-testid={testId}
-        className='w-full border border-line-strong bg-transparent py-2 pl-8 pr-2.5 text-[14.5px] text-neutral-200 placeholder:text-neutral-500 focus:border-brand-600 focus:outline-none'
+        className='w-full rounded-lg border border-line-strong bg-[var(--surface)] py-2 pl-8 pr-2.5 text-[14.5px] text-neutral-200 placeholder:text-neutral-500 focus:border-brand-600 focus:outline-none'
       />
     </div>
   );

@@ -1,30 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 
 /**
- * Light / dark toggle — an icon, and it lives on the HOME page only.
+ * Light / dark toggle, an icon button in the header on every page.
  *
- * It used to sit in the rail on every page. A theme is set once and then left
- * alone, so a permanent control in the primary navigation gave a one-time
- * decision the same weight as Explore and Docs. The choice still persists
- * across the whole site; only the switch moved.
+ * Brand book v1.5: LIGHT IS THE DEFAULT and dark is an option the visitor
+ * picks. `prefers-color-scheme` is deliberately NOT consulted: following the
+ * OS would silently restyle every visitor whose desktop is set to dark, so
+ * the default is a decision, not a preference read. A stored choice wins
+ * over the default; the toggle is the way to dark.
  *
- * Deliberately the same shape as `apps/mero-sheets/app/src/theme.ts`: a
- * `data-theme` attribute on `<html>`, CSS custom properties that flip under
- * it, and the choice persisted in localStorage. Two Calimero products with
- * two different theme mechanisms is how palettes drift apart.
- *
- * ⚠️ DARK IS THE DEFAULT, AND `prefers-color-scheme` IS NOT CONSULTED.
- * The registry wears calimero.network's charcoal, as Calimero Cloud does;
- * light is an opt-in. Following the OS would silently restyle every visitor
- * whose desktop is set to light, so the default is a decision, not a
- * preference read. A stored choice still wins over everything; the toggle is
- * the way to light.
- *
- * The palette itself lives in index.css. The important part there is that the
- * neutral scale is INVERTED rather than lightened — `text-neutral-100` means
- * "most prominent text" throughout this app, so in light mode it has to be
- * the darkest ink — and that the accent used as TEXT becomes a deep green,
- * because #a5ff11 on white is about 1.4:1 and unreadable.
+ * Deliberately the same shape as calimero.network's theme.js and
+ * `apps/mero-sheets/app/src/theme.ts`: a `data-theme` attribute on `<html>`,
+ * CSS custom properties that flip under it, the choice persisted in
+ * localStorage. The palette itself lives in index.css.
  */
 
 export type ThemeMode = 'light' | 'dark';
@@ -45,7 +33,7 @@ export type ThemeMode = 'light' | 'dark';
 const STORAGE_KEY = 'registry:theme:choice';
 const LEGACY_KEY = 'registry:theme';
 
-export const DEFAULT_THEME: ThemeMode = 'dark';
+export const DEFAULT_THEME: ThemeMode = 'light';
 
 export function getStoredTheme(): ThemeMode {
   try {
@@ -67,12 +55,15 @@ export function getStoredTheme(): ThemeMode {
  * Set the attribute on `<html>` so the vars resolve.
  *
  * Exported and called from main.tsx BEFORE render: applying it in an effect
- * paints one dark frame first, which reads as a flash on every load for a
- * light-mode user.
+ * paints one frame in the default palette first, which reads as a flash on
+ * every load for a dark-mode user. Also keeps the browser bar in step.
  */
 export function applyTheme(mode: ThemeMode): void {
   if (typeof document !== 'undefined') {
     document.documentElement.dataset.theme = mode;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', mode === 'dark' ? '#131215' : '#F6F6F2');
   }
 }
 
@@ -111,7 +102,7 @@ export function ThemeToggle() {
       // `aria-label` and `title` still say which way it goes, because an icon
       // that toggles between a sun and a moon is ambiguous about whether it
       // shows the current state or the one it switches to.
-      className='inline-flex h-10 w-10 flex-shrink-0 items-center justify-center border border-line-strong text-neutral-400 transition-colors duration-150 hover:border-brand-600 hover:text-brand-600'
+      className='inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-line-strong text-neutral-100 transition-colors duration-150 hover:border-neutral-100'
     >
       {dark ? <SunIcon /> : <MoonIcon />}
     </button>
@@ -123,10 +114,10 @@ function SunIcon() {
   return (
     <svg
       viewBox='0 0 24 24'
-      className='h-4 w-4 flex-shrink-0'
+      className='h-[18px] w-[18px] flex-shrink-0'
       fill='none'
       stroke='currentColor'
-      strokeWidth={1.6}
+      strokeWidth={2}
       strokeLinecap='round'
       aria-hidden='true'
     >
@@ -140,10 +131,10 @@ function MoonIcon() {
   return (
     <svg
       viewBox='0 0 24 24'
-      className='h-4 w-4 flex-shrink-0'
+      className='h-[18px] w-[18px] flex-shrink-0'
       fill='none'
       stroke='currentColor'
-      strokeWidth={1.6}
+      strokeWidth={2}
       strokeLinecap='round'
       strokeLinejoin='round'
       aria-hidden='true'

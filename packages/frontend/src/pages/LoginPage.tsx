@@ -53,14 +53,14 @@ export default function LoginPage() {
 
   return (
     <div
-      className='mx-auto flex max-w-xl flex-col items-center border border-line bg-[var(--surface)] px-6 py-14 text-center sm:px-12'
+      className='mx-auto flex max-w-xl flex-col items-center rounded-2xl border border-line bg-[var(--surface)] px-6 py-14 text-center sm:px-12'
       data-testid='login-bounce'
     >
       <p className='eyebrow'>Sign in</p>
-      <p className='mt-4 text-[26px] font-black uppercase leading-tight text-neutral-100'>
+      <p className='mt-4 text-[26px] font-bold leading-tight text-neutral-100'>
         {errorCode ? 'Sign-in failed' : 'Redirecting to Google…'}
       </p>
-      <p className='mt-3 text-[16px] font-light text-neutral-400'>
+      <p className='mt-3 text-[16px] font-normal text-neutral-400'>
         {errorCode
           ? 'Nothing was changed. You can try again.'
           : 'The registry signs you in with your Google account.'}

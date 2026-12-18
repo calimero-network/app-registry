@@ -69,9 +69,9 @@ export function ProfileDropdown({
         href='/api/auth/google'
         onClick={onNavigate}
         data-testid='sign-in'
-        // The landing's secondary button: a lime outline that fills on hover.
+        // The secondary button: an outline, the brand book's ghost style.
         // Full width in the drawer, its own width in the header.
-        className={`btn-secondary !px-5 !py-2.5 ${side === 'up' ? 'w-full' : ''}`}
+        className={`btn-secondary ${side === 'up' ? 'w-full' : ''}`}
       >
         Sign in
       </a>
@@ -83,8 +83,8 @@ export function ProfileDropdown({
     : (user.name ?? user.email ?? 'Signed in');
   const initials = getInitials(user.name, user.email);
   const initialsAvatar = (
-    <div className='flex h-8 w-8 items-center justify-center bg-brand-accent select-none'>
-      <span className='text-[14px] font-bold text-black leading-none'>
+    <div className='flex h-8 w-8 items-center justify-center rounded-full bg-brand-accent select-none'>
+      <span className='text-[14px] font-bold text-white leading-none'>
         {initials}
       </span>
     </div>
@@ -94,7 +94,7 @@ export function ProfileDropdown({
       <img
         src={user.picture}
         alt=''
-        className='h-8 w-8 object-cover border border-line-strong'
+        className='h-8 w-8 rounded-full object-cover border border-line-strong'
         onError={() => setImgError(true)}
       />
     ) : (
@@ -161,7 +161,7 @@ export function ProfileDropdown({
       <button
         type='button'
         onClick={() => setOpen(!open)}
-        className={`flex items-center gap-2 border border-line p-1 pr-2.5 transition-colors duration-150 hover:border-line-strong hover:bg-ink/[0.04] ${side === 'up' ? 'w-full' : ''}`}
+        className={`flex min-h-[44px] items-center gap-2 rounded-lg border border-line p-1 pr-2.5 transition-colors duration-150 hover:border-line-strong hover:bg-ink/[0.04] ${side === 'up' ? 'w-full' : ''}`}
         aria-expanded={open}
         aria-haspopup='true'
         aria-label={displayName}

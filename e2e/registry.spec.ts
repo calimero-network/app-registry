@@ -232,45 +232,42 @@ test.describe('sign in', () => {
 });
 
 test.describe('light / dark', () => {
-  // ⚠️ THE OS PREFERENCE IS EMULATED AS LIGHT HERE ON PURPOSE. Dark — the
-  // calimero.network charcoal — is the default whatever the desktop says, so
-  // the suite asks for a light desktop to prove the OS is not consulted.
-  test.use({ colorScheme: 'light' });
+  // ⚠️ THE OS PREFERENCE IS EMULATED AS DARK HERE ON PURPOSE. Light is the
+  // default whatever the desktop says (brand book v1.5), so the suite asks
+  // for a dark desktop to prove the OS is not consulted.
+  test.use({ colorScheme: 'dark' });
 
-  test('opens in dark mode even on a light desktop', async ({ page }) => {
+  test('opens in light mode even on a dark desktop', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   });
 
-  test('the first paint is dark, before any script runs', async ({ page }) => {
+  test('the first paint is light, before any script runs', async ({ page }) => {
     // The attribute is in the served HTML, so the default never flashes the
     // other palette before the module runs. Read the markup rather than the
     // DOM, which would show whatever JavaScript did to it afterwards.
     const res = await page.request.get('/');
-    expect(await res.text()).toContain('<html lang="en" data-theme="dark">');
+    expect(await res.text()).toContain('<html lang="en" data-theme="light">');
   });
 
   test('an old auto-written preference does not count as a choice', async ({
     page,
   }) => {
-    // ⚠️ THE DEFAULT REACHED NOBODY WITHOUT THIS. The previous build wrote
-    // the theme on every mount rather than on every press, so the value it
-    // resolved from the OS was persisted as though it had been chosen —
-    // meaning every existing visitor carried `dark` as a "choice" they never
-    // made, and a stored choice beats the default. The old key is abandoned.
+    // An earlier build wrote the theme on every mount rather than on every
+    // press, so the value in the old key was never a choice. It is ignored
+    // and removed.
     await page.goto('/');
-    await page.evaluate(() => localStorage.setItem('registry:theme', 'light'));
+    await page.evaluate(() => localStorage.setItem('registry:theme', 'dark'));
     await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     expect(
       await page.evaluate(() => localStorage.getItem('registry:theme'))
     ).toBeNull();
   });
 
   test('loading the page records no choice at all', async ({ page }) => {
-    // The other half of the same bug: nothing may be written until the
-    // toggle is actually pressed, or the next default change is invisible in
-    // exactly the same way.
+    // Nothing may be written until the toggle is actually pressed, or the
+    // next default change is invisible.
     await page.goto('/');
     await page.getByTestId('theme-toggle').waitFor();
     expect(
@@ -286,26 +283,21 @@ test.describe('light / dark', () => {
     await expect(toggle).toBeVisible();
 
     await toggle.click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
     await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
     // And a stored choice still beats the default on a fresh load.
     await page.goto('/explore');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   });
 
-  test('light mode actually inverts the ground and the text', async ({
+  test('dark mode actually inverts the ground and the text', async ({
     page,
   }) => {
-    // Asserting the attribute alone would pass even if no colour moved — the
-    // whole risk here is a `data-theme` that flips while ~580 hardcoded
-    // utilities stay dark. So compare rendered pixels.
-    // ⚠️ THE TOGGLE LIVES ON THE HOME PAGE NOW, and the colours being measured
-    // are on Explore — so the theme is flipped where the control is and the
-    // pixels are read where the cards are. Clicking it here used to work
-    // because it sat in the rail on every page.
+    // Asserting the attribute alone would pass even if no colour moved, so
+    // compare rendered colours on Explore's cards.
     await page.goto('/explore');
     const card = page.getByTestId('app-card').first();
     await expect(card).toBeVisible();
@@ -321,21 +313,19 @@ test.describe('light / dark', () => {
         };
       });
 
-    // Dark is where the app starts, so this reads dark first and toggles
-    // INTO light; the comparison is the same either way.
-    const dark = await read();
-
-    await page.goto('/');
-    await page.getByTestId('theme-toggle').click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    await page.goto('/explore');
-    await expect(page.getByTestId('app-card').first()).toBeVisible();
     const light = await read();
 
-    expect(light.body).not.toBe(dark.body);
-    // `text-neutral-100` means "most prominent text". In light mode it must
-    // become dark ink, not stay near-white on white.
-    expect(light.heading).not.toBe(dark.heading);
+    await page.getByTestId('theme-toggle').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    // Reload so the cards' colour transition is not read mid-way.
+    await page.reload();
+    await expect(page.getByTestId('app-card').first()).toBeVisible();
+    const dark = await read();
+
+    expect(dark.body).not.toBe(light.body);
+    // `text-neutral-100` means "most prominent text": near-black on paper,
+    // near-white on graphite.
+    expect(dark.heading).not.toBe(light.heading);
 
     const lum = (rgb: string) => {
       const [r, g, b] = rgb.match(/\d+/g)!.map(Number);
@@ -343,23 +333,25 @@ test.describe('light / dark', () => {
     };
     expect(lum(light.body)).toBeGreaterThan(200); // a light page
     expect(lum(light.heading)).toBeLessThan(80); // dark text on it
+    expect(lum(dark.body)).toBeLessThan(40); // a dark page
+    expect(lum(dark.heading)).toBeGreaterThan(200); // light text on it
   });
 
-  test('the lime accent does not stay lime as text in light mode', async ({
+  test('blue as text is the darker blue on paper and Azure on graphite', async ({
     page,
   }) => {
-    // #a5ff11 on white is about 1.4:1. It has to become the deep green.
-    await page.addInitScript(() => {
-      localStorage.setItem('registry:theme:choice', 'light');
-    });
+    // Brand book v1.5: #2462D4 as small text on paper, #4D9BFF in dark.
     await page.goto('/');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    const accent = await page.evaluate(() =>
-      getComputedStyle(document.documentElement)
-        .getPropertyValue('--accent-text-rgb')
-        .trim()
-    );
-    expect(accent).not.toBe('165 255 17');
+    const accent = () =>
+      page.evaluate(() =>
+        getComputedStyle(document.documentElement)
+          .getPropertyValue('--accent-text-rgb')
+          .trim()
+      );
+    expect(await accent()).toBe('36 98 212');
+    await page.getByTestId('theme-toggle').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    expect(await accent()).toBe('77 155 255');
   });
 });
 
@@ -430,34 +422,30 @@ test.describe('separators', () => {
 });
 
 test.describe('the theme control', () => {
-  test('is an icon on Home, and is NOT in the header', async ({ page }) => {
-    // It used to sit in the navigation on every page, which gave a decision
-    // made once the same standing as the links used every visit.
-    await page.goto('/');
-    const toggle = page.getByTestId('theme-toggle');
-    await expect(toggle).toBeVisible();
-    await expect(
-      page.getByTestId('site-header').getByTestId('theme-toggle')
-    ).toHaveCount(0);
-
-    // Icon only: the accessible name carries the meaning, not visible text.
-    await expect(toggle).toHaveText('');
-    await expect(toggle).toHaveAttribute('aria-label', /light|dark/i);
-
-    await page.goto('/explore');
-    await expect(page.getByTestId('theme-toggle')).toHaveCount(0);
+  test('is an icon in the header, on every page', async ({ page }) => {
+    // Brand book v1.5: light by default, dark as an option in the nav, as
+    // calimero.network does it.
+    for (const url of ['/', '/explore', '/docs']) {
+      await page.goto(url);
+      const toggle = page
+        .getByTestId('site-header')
+        .getByTestId('theme-toggle');
+      await expect(toggle).toBeVisible();
+      // Icon only: the accessible name carries the meaning.
+      await expect(toggle).toHaveText('');
+      await expect(toggle).toHaveAttribute('aria-label', /light|dark/i);
+    }
   });
 
   test('the choice it sets still applies on every other page', async ({
     page,
   }) => {
-    // Moving the control must not scope the theme to the page carrying it.
     await page.goto('/');
     await page.getByTestId('theme-toggle').click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
     await page.goto('/docs');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   });
 });
 
@@ -561,7 +549,7 @@ test.describe("the hero laptop's greens", () => {
       page,
     }) => {
       await page.goto('/');
-      if (theme === 'light') await page.getByTestId('theme-toggle').click();
+      if (theme === 'dark') await page.getByTestId('theme-toggle').click();
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
       const { inkOnFill, typeOnScreen } = await page.evaluate(measure);
@@ -581,12 +569,15 @@ test.describe('home shelves', () => {
   test('leads with a title and an explanation', async ({ page }) => {
     await page.goto('/');
     await expect(
-      page.getByRole('heading', { name: 'App Registry', level: 1 })
+      page.getByRole('heading', {
+        name: 'Signed apps for Calimero, checked twice.',
+        level: 1,
+      })
     ).toBeVisible();
-    // The three-point list this used to assert on is gone — the hero
-    // animation says the same thing. The one-line subtitle is what remains.
+    // One sentence under it: what Calimero is (brand book v1.5's descriptor)
+    // and what the registry does.
     await expect(page.locator('main')).toContainText(
-      'signed, versioned, and installed into a node you run yourself'
+      'Calimero is the confidential compute platform.'
     );
   });
 
@@ -628,7 +619,7 @@ test.describe('home shelves', () => {
       'Download Calimero Desktop'
     );
     await expect(page.locator('[data-testid="hero-panel"]')).toContainText(
-      'peer-to-peer'
+      'Open the installed application'
     );
   });
 
@@ -978,7 +969,7 @@ test.describe('the docs menu', () => {
   });
 });
 
-test.describe('one green in both themes', () => {
+test.describe('one blue fill in both themes', () => {
   /**
    * The complaint this encodes: a solid button was a different, muddier green
    * in light mode than in dark, and the upload page showed two different
@@ -1020,12 +1011,12 @@ test.describe('one green in both themes', () => {
     }
 
     expect(seen.light).toEqual(seen.dark);
-    // And specifically the lime, rather than the two themes having merely
-    // agreed on some other colour.
-    expect(seen.light.background).toBe('rgb(165, 255, 17)');
+    // And specifically the brand blue (#2B6BE4), rather than the two themes
+    // having merely agreed on some other colour.
+    expect(seen.light.background).toBe('rgb(43, 107, 228)');
   });
 
-  test('the accent fill keeps black ink on it, which is what makes it legible', async ({
+  test('the accent fill keeps white ink on it, which is what makes it legible', async ({
     page,
   }) => {
     await page.addInitScript(() => {
@@ -1058,9 +1049,10 @@ test.describe('one green in both themes', () => {
       return (hi + 0.05) / (lo + 0.05);
     });
 
-    // ~15.9:1. This is the reason the lime can be shared across both themes
-    // as a fill when it cannot be shared as text.
-    expect(ratio).toBeGreaterThan(10);
+    // ~4.9:1: white on #2B6BE4 clears AA for the 15px semibold label, which
+    // is why the blue fill is shared across both themes while blue TEXT
+    // changes (#2462D4 on paper, Azure on graphite).
+    expect(ratio).toBeGreaterThan(4.5);
   });
 });
 
@@ -1150,7 +1142,7 @@ test.describe('the warning amber', () => {
   for (const theme of ['light', 'dark'] as const) {
     test(`clears AA on its own wash in ${theme} mode`, async ({ page }) => {
       await page.goto('/');
-      if (theme === 'light') await page.getByTestId('theme-toggle').click();
+      if (theme === 'dark') await page.getByTestId('theme-toggle').click();
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
       const r = await page.evaluate(measure);

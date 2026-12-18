@@ -23,13 +23,12 @@ export function Button({
   disabled = false,
 }: ButtonProps) {
   const baseClasses =
-    'inline-flex items-center justify-center font-bold rounded-none transition-all duration-300 focus:outline-hidden focus:ring-2 focus:ring-brand-600 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none';
+    'inline-flex min-h-[44px] items-center justify-center font-semibold rounded-lg transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none';
 
   const variantClasses = {
-    primary:
-      'bg-brand-accent text-black hover:shadow-[0_0_20px_rgba(165,255,17,0.4)]',
+    primary: 'bg-brand-accent text-white hover:bg-brand-accent-hover',
     secondary:
-      'bg-transparent border-2 border-brand-600 text-brand-600 hover:bg-brand-accent hover:text-black',
+      'bg-transparent border border-line-strong text-neutral-100 hover:border-neutral-100',
   };
 
   const sizeClasses = {
