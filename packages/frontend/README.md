@@ -1,6 +1,6 @@
 # Calimero Registry Frontend
 
-A modern React-based web application for the Calimero Registry (self-sovereign application registry), built with TypeScript, Vite, and Tailwind CSS. Provides an intuitive interface for browsing, searching, and managing self-sovereign application manifests.
+The web app of the Calimero App Registry, where signed apps for Calimero (the confidential compute platform) are browsed, published and managed. Built with React, TypeScript, Vite and Tailwind CSS, and styled to the Calimero brand book v1.5: light by default with an optional dark theme, Power Grotesk headlines, Inter Tight text and JetBrains Mono labels.
 
 ## 🚀 Features
 
@@ -12,7 +12,7 @@ A modern React-based web application for the Calimero Registry (self-sovereign a
 - **React Query**: Powerful data fetching and state management
 - **Lucide Icons**: Beautiful, customizable icons
 - **Responsive Design**: Mobile-first responsive layout
-- **Dark Mode**: Built-in dark/light theme support
+- **Light and dark**: light by default, dark from the header toggle (remembered per browser)
 
 ## 📦 Installation
 
