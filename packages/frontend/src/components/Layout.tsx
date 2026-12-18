@@ -549,7 +549,7 @@ function SiteFooter() {
         </div>
         <div className='flex flex-col gap-4 border-t border-line py-8 text-[14px] lg:flex-row lg:items-center lg:justify-between'>
           <p className='text-neutral-500'>
-            © {new Date().getFullYear()} Calimero. All rights reserved.
+            © {new Date().getFullYear()} Calimero Limited. All rights reserved.
           </p>
           <ul className='flex flex-wrap items-center gap-x-4 gap-y-2 text-neutral-500'>
             <li>
