@@ -15,18 +15,18 @@
  * on the compositor and stops when the tab is hidden.
  *
  * ⚠️ The palette is the poster gallery's, not the page's: calimero.network's
- * charcoal panel with lime line-art and near-white type. It does not swap
+ * graphite panel with Azure line-art and near-white type. It does not swap
  * with the theme — on paper it reads as one of the landing's dark bands.
  */
 
 const INK = '#fcfcfc';
-const MARK = '#a5ff11';
+const MARK = '#4d9bff';
 
 export function PublishArt() {
   return (
     <div
       data-testid='publish-art'
-      className='relative overflow-hidden border border-line'
+      className='relative overflow-hidden rounded-2xl border border-line'
       style={{
         background:
           'linear-gradient(112deg, #1f1e22 0%, #19181b 46%, #141316 100%)',
@@ -50,7 +50,7 @@ export function PublishArt() {
           viewBox='0 0 840 360'
           className='absolute inset-0 h-full w-full'
           role='img'
-          aria-label='A signed bundle being published and picked up by peers'
+          aria-label='A signed bundle being published and installed by nodes'
         >
           <defs>
             <linearGradient id='pa-card' x1='0' y1='0' x2='0' y2='1'>
@@ -198,17 +198,17 @@ export function PublishArt() {
 
       <div className='relative px-5 pb-5 pt-4 sm:absolute sm:inset-x-0 sm:bottom-0 sm:p-7'>
         <p
-          className='text-[16px] font-bold uppercase leading-tight tracking-[0.12em] sm:text-[18px]'
+          className='text-[16px] font-semibold leading-tight sm:text-[18px]'
           style={{ color: INK }}
         >
           Sign it, push it, and every node can verify it.
         </p>
         <p
-          className='mt-1 text-[14px] font-light leading-snug sm:text-[15px]'
-          style={{ color: INK, opacity: 0.7 }}
+          className='mt-1 text-[15px] leading-snug sm:text-[16px]'
+          style={{ color: '#d4d4d4' }}
         >
           A bundle is WASM plus a signed manifest. The registry checks the
-          signature; peers check it again on install.
+          signature; the node checks it again on install.
         </p>
       </div>
     </div>

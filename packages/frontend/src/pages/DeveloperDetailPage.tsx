@@ -94,7 +94,7 @@ export default function DeveloperDetailPage() {
               <BadgeCheck className='h-5 w-5 text-emerald-400 flex-shrink-0' />
             )}
           </h1>
-          <p className='text-[14px] text-neutral-500 font-light'>
+          <p className='text-[14px] text-neutral-500 font-normal'>
             {apps.length} app{apps.length !== 1 ? 's' : ''} &middot;{' '}
             {developerBundles.length} bundle
             {developerBundles.length !== 1 ? 's' : ''}

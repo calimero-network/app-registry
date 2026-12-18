@@ -386,7 +386,7 @@ export default function AppDetailPage() {
           )}
 
           {meta?.description && (
-            <p className='mt-3 max-w-2xl text-[15px] font-light leading-relaxed text-neutral-400'>
+            <p className='mt-3 max-w-2xl text-[15px] font-normal leading-relaxed text-neutral-400'>
               {meta.description}
             </p>
           )}
@@ -650,7 +650,7 @@ export default function AppDetailPage() {
                         against different node versions. Omitted, not
                         placeholdered, when the bundle does not say. */}
                     {vNodeBuild && (
-                      <span className='pill bg-neutral-500/10 text-neutral-400 text-[11.5px] font-mono'>
+                      <span className='pill bg-neutral-500/10 text-neutral-400 text-[12px] font-mono'>
                         node {vNodeBuild}
                       </span>
                     )}
@@ -672,7 +672,7 @@ export default function AppDetailPage() {
                       </Link>
                     )}
                     {b.yanked && (
-                      <span className='pill bg-amber-500/10 text-amber-400 text-[11.5px]'>
+                      <span className='pill bg-amber-500/10 text-amber-400 text-[12px]'>
                         Yanked
                       </span>
                     )}
@@ -846,7 +846,7 @@ function BackLink() {
       className='inline-flex items-center gap-1 text-[14px] text-neutral-500 hover:text-neutral-300 transition-colors'
     >
       <ArrowLeft className='w-3 h-3' />
-      Back to Apps
+      Back to apps
     </Link>
   );
 }
@@ -901,7 +901,7 @@ function InfoCard({
             container, and `text-overflow` does nothing on one — the value was
             clipped mid-glyph with no ellipsis, so it read as a rendering
             fault rather than as truncation. */}
-        <p className='flex items-center gap-1 text-[15px] font-light text-neutral-200'>
+        <p className='flex items-center gap-1 text-[15px] font-normal text-neutral-200'>
           <span className='truncate'>{value}</span>
           {verified && (
             <BadgeCheck className='h-3.5 w-3.5 flex-shrink-0 text-emerald-400' />

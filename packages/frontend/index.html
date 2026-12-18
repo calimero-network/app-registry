@@ -1,13 +1,13 @@
 <!doctype html>
 <!--
-      `data-theme="dark"` is stamped here, not only from JavaScript.
+      `data-theme="light"` is stamped here, not only from JavaScript.
 
-      The registry wears calimero.network's charcoal by default; light is the
-      opt-in `:root[data-theme='light']` override. main.tsx still applies a
-      stored choice before render; this makes the DEFAULT case the one that
-      never flashes.
+      Brand book v1.5: light is the default; dark is the opt-in
+      `:root[data-theme='dark']` override from the header toggle. main.tsx
+      applies a stored choice before render; this makes the DEFAULT case the
+      one that never flashes.
     -->
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/favicon.png" />
@@ -33,33 +33,28 @@
       `og:title` is deliberately not the same string as <title>: the tab wants
       the product name first, the card wants the claim.
     -->
-    <title>Calimero App Registry — signed apps for your own node</title>
+    <title>Calimero App Registry — signed apps for Calimero</title>
     <meta
       name="description"
-      content="Browse, publish and install signed apps for Calimero, the open-source protocol for sovereign apps. Every bundle is checked by the registry, then checked again by the node that installs it."
+      content="Browse, publish and install signed apps for Calimero, the confidential compute platform. Every bundle is checked by the registry, then checked again by the node that installs it."
     />
     <link rel="canonical" href="https://apps.calimero.network/" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="author" content="Calimero Network" />
-    <!-- The browser chrome matches the theme the page paints, in both. -->
-    <meta
-      name="theme-color"
-      media="(prefers-color-scheme: light)"
-      content="#f5f5f0"
-    />
-    <meta
-      name="theme-color"
-      media="(prefers-color-scheme: dark)"
-      content="#131215"
-    />
+    <meta name="author" content="Calimero" />
+    <!-- The browser chrome matches the page's ground; ThemeToggle's
+         applyTheme keeps it in step when the visitor picks dark. -->
+    <meta name="theme-color" content="#F6F6F2" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Calimero App Registry" />
     <meta property="og:url" content="https://apps.calimero.network/" />
-    <meta property="og:title" content="Apps your node can verify for itself" />
+    <meta
+      property="og:title"
+      content="Signed apps for Calimero, checked twice"
+    />
     <meta
       property="og:description"
-      content="Browse, publish and install signed apps for Calimero, the open-source protocol for sovereign apps. Every bundle is checked by the registry, then checked again by the node that installs it."
+      content="Browse, publish and install signed apps for Calimero, the confidential compute platform. Every bundle is checked by the registry, then checked again by the node that installs it."
     />
     <meta property="og:image" content="https://apps.calimero.network/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -67,20 +62,23 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Calimero App Registry — apps your node can verify for itself"
+      content="Calimero App Registry — signed apps for Calimero, checked twice"
     />
     <meta property="og:locale" content="en_US" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Apps your node can verify for itself" />
+    <meta
+      name="twitter:title"
+      content="Signed apps for Calimero, checked twice"
+    />
     <meta
       name="twitter:description"
-      content="Browse, publish and install signed apps for Calimero, the open-source protocol for sovereign apps. Every bundle is checked by the registry, then checked again by the node that installs it."
+      content="Browse, publish and install signed apps for Calimero, the confidential compute platform. Every bundle is checked by the registry, then checked again by the node that installs it."
     />
     <meta name="twitter:image" content="https://apps.calimero.network/og.png" />
     <meta
       name="twitter:image:alt"
-      content="Calimero App Registry — apps your node can verify for itself"
+      content="Calimero App Registry — signed apps for Calimero, checked twice"
     />
 
     <!--
@@ -112,7 +110,7 @@
           {
             "@type": "Organization",
             "@id": "https://apps.calimero.network/#org",
-            "name": "Calimero Network",
+            "name": "Calimero",
             "url": "https://calimero.network",
             "logo": "https://apps.calimero.network/og.png",
             "sameAs": ["https://github.com/calimero-network"]
@@ -120,18 +118,18 @@
         ]
       }
     </script>
-    <!-- Power Grotesk is self-hosted (public/fonts); preload the two weights
-         the first screen sets, so the headline does not swap in late. -->
+    <!-- Fonts are self-hosted (public/fonts); preload the ones the first
+         screen sets, so the headline and body do not swap in late. -->
     <link
       rel="preload"
-      href="/fonts/powerGrotesk/PowerGrotesk-Black.woff2"
+      href="/fonts/powerGrotesk/PowerGrotesk-Heavy.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
     <link
       rel="preload"
-      href="/fonts/powerGrotesk/PowerGrotesk-Regular.woff2"
+      href="/fonts/interTight/InterTight-latin.woff2"
       as="font"
       type="font/woff2"
       crossorigin

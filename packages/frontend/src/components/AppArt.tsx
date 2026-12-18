@@ -10,7 +10,7 @@
  * product rather than as registry chrome:
  *   mero-design → #0d99ff selection blue, per-collaborator cursor colours
  *   mero-sign   → #22c55e status green on document paper
- *   mero-chat   → the Calimero accent, on a channel rail
+ *   mero-chat   → the Calimero blue (Azure), on a channel rail
  *
  * Backgrounds are explicit rather than themed. These are screenshots in
  * spirit: an app's canvas is white in the app, so it stays white here in both
@@ -371,14 +371,14 @@ export function MeroChatArt({ className }: ArtProps) {
             width='68'
             height='14'
             rx='4'
-            fill={i === 1 ? '#a4ff11' : '#ffffff'}
+            fill={i === 1 ? '#4d9bff' : '#ffffff'}
             opacity={i === 1 ? '0.16' : '0.03'}
           />
           <text
             x='14'
             y={42 + i * 20}
             fontSize='8'
-            fill={i === 1 ? '#a4ff11' : '#ffffff'}
+            fill={i === 1 ? '#4d9bff' : '#ffffff'}
             fillOpacity={i === 1 ? '0.9' : '0.3'}
             fontFamily='monospace'
           >
@@ -402,7 +402,7 @@ export function MeroChatArt({ className }: ArtProps) {
           cx={16 + i * 12}
           cy='146'
           r='4.5'
-          fill='#a4ff11'
+          fill='#4d9bff'
           opacity={0.8 - i * 0.22}
         />
       ))}
@@ -429,7 +429,7 @@ export function MeroChatArt({ className }: ArtProps) {
             width={m.w}
             height={m.lines.length > 1 ? 32 : 22}
             rx='9'
-            fill={m.mine ? '#a4ff11' : '#ffffff'}
+            fill={m.mine ? '#4d9bff' : '#ffffff'}
             opacity={m.mine ? '0.85' : '0.07'}
           />
           {m.lines.map((w, j) => (
@@ -466,7 +466,7 @@ export function MeroChatArt({ className }: ArtProps) {
         fill='#ffffff'
         opacity='0.22'
       />
-      <circle cx='294' cy='142' r='6' fill='#a4ff11' />
+      <circle cx='294' cy='142' r='6' fill='#4d9bff' />
     </svg>
   );
 }

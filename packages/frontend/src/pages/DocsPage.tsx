@@ -67,7 +67,7 @@ function SectionHeading({
         aria-hidden='true'
         className='mb-4 block h-[3px] w-10 bg-brand-600'
       />
-      <h2 className='text-[28px] font-black uppercase leading-tight tracking-[0.01em] text-neutral-100 sm:text-[34px]'>
+      <h2 className='text-[28px] font-bold leading-tight text-neutral-100 sm:text-[34px]'>
         {children}
       </h2>
     </div>
@@ -76,11 +76,7 @@ function SectionHeading({
 
 function SubHeading({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className='mb-3 mt-10 flex items-center gap-2.5 text-[15px] font-bold uppercase tracking-[0.14em] text-neutral-100'>
-      <span
-        aria-hidden='true'
-        className='h-3.5 w-[2px] flex-shrink-0 bg-brand-600'
-      />
+    <h3 className='mb-3 mt-10 text-[20px] font-semibold leading-snug text-neutral-100'>
       {children}
     </h3>
   );
@@ -88,7 +84,7 @@ function SubHeading({ children }: { children: React.ReactNode }) {
 
 function P({ children }: { children: React.ReactNode }) {
   return (
-    <p className='text-[16px] text-neutral-400 font-light leading-relaxed'>
+    <p className='text-[16px] text-neutral-400 font-normal leading-relaxed'>
       {children}
     </p>
   );
@@ -96,7 +92,7 @@ function P({ children }: { children: React.ReactNode }) {
 
 function Note({ children }: { children: React.ReactNode }) {
   return (
-    <div className='rounded-lg border-l-[3px] border-brand-600/70 bg-brand-600/[0.07] px-4 py-3 text-[14px] font-light leading-relaxed text-neutral-300'>
+    <div className='rounded-lg border border-brand-600/30 bg-[var(--accent-tint)] px-4 py-3 text-[15px] font-normal leading-relaxed text-neutral-300'>
       {children}
     </div>
   );
@@ -107,10 +103,10 @@ function Steps({ items }: { items: [string, React.ReactNode][] }) {
     <ol className='space-y-3 list-none'>
       {items.map(([step, desc], i) => (
         <li key={i} className='flex gap-3'>
-          <span className='flex-shrink-0 w-6 h-6 border border-brand-600 text-brand-600 text-[12px] font-bold flex items-center justify-center mt-0.5'>
+          <span className='flex-shrink-0 w-7 h-7 rounded-full border border-brand-600 text-brand-600 font-mono text-[13px] font-medium flex items-center justify-center'>
             {i + 1}
           </span>
-          <div className='text-[15px] text-neutral-400 font-light leading-relaxed'>
+          <div className='min-w-0 flex-1 text-[16px] text-neutral-400 font-normal leading-relaxed'>
             <span className='text-neutral-200 font-medium'>{step}: </span>
             <span>{desc}</span>
           </div>
@@ -145,7 +141,7 @@ function FieldList({
           >
             {field}
           </span>
-          <span className='text-neutral-400 font-light'>{desc}</span>
+          <span className='text-neutral-400 font-normal'>{desc}</span>
         </div>
       ))}
     </div>
@@ -213,10 +209,10 @@ export default function DocsPage() {
                       href={`#${id}`}
                       aria-current={active ? 'true' : undefined}
                       data-testid={`docs-nav-${id}`}
-                      className={`block border-l-2 py-1.5 pl-2.5 pr-2 text-[14.5px] transition-colors ${
+                      className={`block rounded-lg py-1.5 pl-2.5 pr-2 text-[15px] transition-colors ${
                         active
-                          ? 'border-brand-600 bg-ink/[0.04] font-medium text-neutral-100'
-                          : 'border-transparent text-neutral-500 hover:border-line-strong hover:text-neutral-200'
+                          ? 'bg-brand-600/[0.1] font-medium text-brand-600'
+                          : 'text-neutral-500 hover:text-neutral-100'
                       }`}
                     >
                       {label}
@@ -297,9 +293,9 @@ export default function DocsPage() {
             <P>
               The{' '}
               <strong className='text-neutral-200'>Calimero Registry</strong> is
-              a self-sovereign application registry for publishing, discovering,
-              and managing WebAssembly applications that run inside Calimero
-              nodes. Every app is a{' '}
+              the app registry of Calimero, the confidential compute platform:
+              where WebAssembly applications that run inside Calimero nodes are
+              published, discovered and managed. Every app is a{' '}
               <strong className='text-neutral-200'>
                 cryptographically signed bundle
               </strong>
@@ -363,7 +359,7 @@ export default function DocsPage() {
                       {title}
                     </span>
                   </div>
-                  <p className='text-[14px] text-neutral-500 font-light'>
+                  <p className='text-[14px] text-neutral-500 font-normal'>
                     {desc}
                   </p>
                 </div>
@@ -428,7 +424,7 @@ export default function DocsPage() {
 
   "metadata": {
     "name":        "Mero AR",
-    "description": "Collaborative spatial editing on the Calimero p2p network.",
+    "description": "Collaborative spatial editing on Calimero.",
     "author":      "calimero-network",    // set by the registry, not by you
     "icon":        "data:image/png;base64,iVBORw0KG...",
     "tags":        ["ar", "spatial", "collaboration"],
@@ -1622,7 +1618,7 @@ meroctl app install --path dist/com.example.my-app-1.2.4.mpk`}</CodeBlock>
             </P>
 
             <div className='card p-4 mt-2'>
-              <p className='text-[14px] text-neutral-500 font-light'>
+              <p className='text-[14px] text-neutral-500 font-normal'>
                 For more on the Calimero node runtime, the ABI and state
                 migrations, and how the Desktop client manages installed apps,
                 see the{' '}

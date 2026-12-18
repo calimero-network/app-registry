@@ -21,12 +21,12 @@ import { useLocation } from 'react-router-dom';
  */
 export const SITE_NAME = 'Calimero App Registry';
 export const SITE_URL = 'https://apps.calimero.network';
-export const DEFAULT_TITLE = `${SITE_NAME} — signed apps for your own node`;
+export const DEFAULT_TITLE = `${SITE_NAME} — signed apps for Calimero`;
 /** The claim, not the product name — it heads the card, where the site name
  *  is already carried by `og:site_name`. Kept in step with index.html. */
-export const DEFAULT_OG_TITLE = 'Apps your node can verify for itself';
+export const DEFAULT_OG_TITLE = 'Signed apps for Calimero, checked twice';
 export const DEFAULT_DESCRIPTION =
-  'Browse, publish and install signed apps for Calimero, the open-source protocol for sovereign apps. Every bundle is checked by the registry, then checked again by the node that installs it.';
+  'Browse, publish and install signed apps for Calimero, the confidential compute platform. Every bundle is checked by the registry, then checked again by the node that installs it.';
 
 /** `Explore apps · Calimero App Registry`, and the bare site name at the root. */
 export function formatTitle(title?: string | null) {

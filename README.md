@@ -6,7 +6,7 @@
 
 **The app store for Calimero: where signed apps are published, and where clusters install them from.**
 
-[Calimero](https://github.com/calimero-network/core) is an app backend, like Firebase, that runs every app inside attested Intel TDX hardware so nobody operating the servers can read its data. This registry is how an app gets there: a developer signs a `.mpk` package with their own key, publishes it here, and a cluster installs it on request. The registry checks the signature on every upload, pins each package to its signer, and the node checks the signature again before it installs.
+[Calimero](https://github.com/calimero-network/core) is the confidential compute platform: it runs every app inside attested Intel TDX hardware, so nobody operating the servers can read its data, and anyone can verify that through attestation. This registry is how an app gets there: a developer signs a `.mpk` package with their own key, publishes it here, and a cluster installs it on request. The registry checks the signature on every upload, pins each package to its signer, and the node checks the signature again before it installs.
 
 Live at [apps.calimero.network](https://apps.calimero.network). It is also Calimero Cloud's package registry (see [Calimero Cloud orgs](#calimero-cloud-orgs-and-private-packages)).
 
@@ -344,4 +344,4 @@ The registry frontend ships a built-in **Docs** page (`/docs`) covering:
 
 ---
 
-Built by the Calimero Network team.
+Built by the Calimero team.

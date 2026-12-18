@@ -45,8 +45,8 @@ function walk(dir: string): string[] {
  * deliberately in about a dozen places.
  */
 const OPAQUE_ACCENT_BG = /\bbg-brand-600(?![/\w-])/;
-/** Ink that does NOT follow the theme, so it cannot adapt to the flip. */
-const FIXED_DARK_INK = /\btext-(black|neutral-950)\b/;
+/** Ink that does NOT follow the theme (dark or white), so it cannot adapt to the flip. */
+const FIXED_DARK_INK = /\btext-(black|white|neutral-950)\b/;
 
 describe('the accent fill token', () => {
   const files = walk(SRC).filter(f => !f.includes('/test/'));
@@ -66,9 +66,9 @@ describe('the accent fill token', () => {
 
     expect(
       offenders,
-      `Use bg-brand-accent (a fixed #a5ff11) for a solid control, not ` +
-        `bg-brand-600, which is the accent TEXT token and turns into a deep ` +
-        `green on a light ground — with text-black on it that is ~1.3:1.`
+      `Use bg-brand-accent (a fixed #2B6BE4) with text-white for a solid ` +
+        `control, not bg-brand-600, which is the accent TEXT token and flips ` +
+        `with the theme.`
     ).toEqual([]);
   });
 
@@ -143,8 +143,8 @@ describe('the accent as ink', () => {
       offenders,
       `Accent TEXT is brand-600, and brand-500 on hover. Every other brand ` +
         `step is a literal hex with no light-mode value: as ink on a white ` +
-        `page they measure ~1.1:1. If the colour is a FILL, use ` +
-        `bg-brand-accent with text-black.`
+        `page they fail contrast. If the colour is a FILL, use ` +
+        `bg-brand-accent with text-white.`
     ).toEqual([]);
   });
 

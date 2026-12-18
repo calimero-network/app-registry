@@ -170,7 +170,7 @@ export default function MyOrgsPage() {
         <h1 className='text-xl font-semibold text-neutral-100 mb-2'>
           Organizations
         </h1>
-        <p className='text-[15px] text-neutral-400 font-light mb-4'>
+        <p className='text-[15px] text-neutral-400 font-normal mb-4'>
           Create and manage organizations. Log in with Google to create orgs and
           manage members. Use the CLI with an API token for automation.
         </p>
@@ -262,7 +262,7 @@ export default function MyOrgsPage() {
             <button
               type='submit'
               disabled={createOrgMutation.isPending}
-              className='rounded-lg bg-brand-accent hover:bg-brand-accent-hover disabled:opacity-50 disabled:cursor-not-allowed text-black px-4 py-2 text-sm font-medium transition-colors'
+              className='rounded-lg bg-brand-accent hover:bg-brand-accent-hover disabled:opacity-50 disabled:cursor-not-allowed text-white px-4 py-2 text-sm font-medium transition-colors'
             >
               {createOrgMutation.isPending
                 ? 'Creating…'
@@ -290,7 +290,7 @@ export default function MyOrgsPage() {
               <span className='text-[16px] font-medium text-neutral-200'>
                 CLI Access
               </span>
-              <span className='pill bg-ink/[0.06] text-neutral-400 text-[11.5px]'>
+              <span className='pill bg-ink/[0.06] text-neutral-400 text-[12px]'>
                 API token
               </span>
             </div>
@@ -327,7 +327,7 @@ export default function MyOrgsPage() {
                     createTokenMutation.mutate(newTokenLabel || 'CLI token')
                   }
                   disabled={createTokenMutation.isPending}
-                  className='rounded-lg bg-brand-accent hover:bg-brand-accent-hover disabled:opacity-50 text-black px-4 py-2 text-[15px] font-medium transition-colors whitespace-nowrap'
+                  className='rounded-lg bg-brand-accent hover:bg-brand-accent-hover disabled:opacity-50 text-white px-4 py-2 text-[15px] font-medium transition-colors whitespace-nowrap'
                 >
                   {createTokenMutation.isPending
                     ? 'Generating…'
@@ -386,7 +386,7 @@ export default function MyOrgsPage() {
               {/* Existing tokens list */}
               {tokens.length > 0 && (
                 <div className='space-y-1'>
-                  <p className='text-[12.5px] text-neutral-500 uppercase tracking-wide'>
+                  <p className='font-mono text-[13px] uppercase tracking-[0.06em] text-neutral-500'>
                     Active tokens
                   </p>
                   {tokens.map((t: ApiToken) => (
@@ -492,7 +492,7 @@ export default function MyOrgsPage() {
                           action: 'accept',
                         })
                       }
-                      className='inline-flex items-center gap-1.5 rounded-lg bg-brand-accent hover:bg-brand-accent-hover disabled:opacity-50 text-black px-3 py-1.5 text-[14px] font-medium transition-colors'
+                      className='inline-flex items-center gap-1.5 rounded-lg bg-brand-accent hover:bg-brand-accent-hover disabled:opacity-50 text-white px-3 py-1.5 text-[14px] font-medium transition-colors'
                     >
                       <Check className='w-3.5 h-3.5' />
                       Accept
@@ -532,7 +532,7 @@ export default function MyOrgsPage() {
         {!email ? (
           <div className='card p-8 text-center'>
             <Building2 className='h-8 w-8 text-neutral-600 mx-auto mb-4' />
-            <p className='text-[15px] text-neutral-400 font-light'>
+            <p className='text-[15px] text-neutral-400 font-normal'>
               Sign in with Google to see your organizations.
             </p>
           </div>
@@ -545,7 +545,7 @@ export default function MyOrgsPage() {
         ) : orgs.length === 0 ? (
           <div className='card p-8 text-center'>
             <Building2 className='h-8 w-8 text-neutral-600 mx-auto mb-4' />
-            <p className='text-[15px] text-neutral-400 font-light'>
+            <p className='text-[15px] text-neutral-400 font-normal'>
               No organizations yet. Create one above.
             </p>
           </div>

@@ -5,9 +5,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { navigation } from '@/constants/navigation';
 import { ProfileDropdown } from './ProfileDropdown';
 import { GlobalSearch } from './GlobalSearch';
-import { RegistryMark } from './RegistryMark';
-import badgeVertical from '@/assets/brand/calimeroBadgeVertical.svg';
-import badgeHorizontal from '@/assets/brand/calimeroBadgeHorizontal.svg';
+import { CalimeroLogo, RegistryMark } from './RegistryMark';
+import { ThemeToggle } from './ThemeToggle';
 import menuIcon from '@/assets/brand/menu.svg?raw';
 import closeIcon from '@/assets/brand/close.svg?raw';
 import downloadIcon from '@/assets/brand/download.svg?raw';
@@ -21,7 +20,7 @@ import linkedinIcon from '@/assets/brand/linkedin.svg?raw';
 /**
  * The "Calimero" menu: where the registry sits in the family, in the shape of
  * calimero.network's own nav panels — an icon, a name, the one line that says
- * whether it is the link you want.
+ * whether it is the link you want. The lines are the brand book v1.5 wording.
  */
 const FAMILY = [
   {
@@ -32,19 +31,19 @@ const FAMILY = [
   },
   {
     text: 'Calimero Cloud',
-    desc: 'Keep your namespaces online, on machines we can’t look inside',
+    desc: 'Only the product logic to write',
     href: 'https://cloud.calimero.network',
     icon: cloudIcon,
   },
   {
     text: 'calimero.network',
-    desc: 'The open-source protocol for sovereign apps',
+    desc: 'The confidential compute platform',
     href: 'https://calimero.network',
     icon: marketplaceIcon,
   },
   {
     text: 'Documentation',
-    desc: 'Build an app, sign the bundle, run your own node',
+    desc: 'Build an app, sign the bundle, publish it here',
     href: 'https://docs.calimero.network',
     icon: documentIcon,
   },
@@ -216,10 +215,10 @@ export function Layout({ children }: LayoutProps) {
                 to={item.href}
                 aria-current={active ? 'page' : undefined}
                 data-testid={`nav-${item.name.toLowerCase()}`}
-                className={`flex items-center gap-3 border-l-2 py-2.5 pl-3 text-[16px] font-bold uppercase tracking-[0.15em] transition-colors duration-150 ${
+                className={`flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-[16px] font-semibold transition-colors duration-150 ${
                   active
-                    ? 'border-brand-600 text-neutral-100'
-                    : 'border-transparent text-neutral-400 hover:text-neutral-100'
+                    ? 'bg-brand-600/[0.1] text-brand-600'
+                    : 'text-neutral-400 hover:text-neutral-100'
                 }`}
               >
                 <item.icon
@@ -269,19 +268,10 @@ export function Layout({ children }: LayoutProps) {
 
   return (
     <div className='app-frame relative flex flex-col'>
+      <a href='#main' className='skip-link'>
+        Skip to content
+      </a>
       <ScrollToTop />
-
-      {/* The landing's column lines: five hairlines on the content grid,
-          three below 1024px, fixed behind the page. */}
-      <div className='grid-lines' aria-hidden='true'>
-        <div className='shell'>
-          <i />
-          <i />
-          <i />
-          <i />
-          <i />
-        </div>
-      </div>
 
       {/* ⚠️ z-50, ABOVE THE SCRIM, so the bar's own close button stays
           pressable while the drawer is open. The drawer is also z-50 and comes
@@ -290,7 +280,7 @@ export function Layout({ children }: LayoutProps) {
         data-testid='site-header'
         className='sticky top-0 z-50 border-b border-line bg-[var(--app-rail)]'
       >
-        <div className='shell flex h-16 items-center justify-between gap-4 min-[1100px]:h-[88px]'>
+        <div className='shell flex h-16 items-center justify-between gap-4 min-[1100px]:h-[72px]'>
           <Link
             to='/'
             aria-label='Calimero App Registry — home'
@@ -313,14 +303,14 @@ export function Layout({ children }: LayoutProps) {
                   to={item.href}
                   aria-current={active ? 'page' : undefined}
                   data-testid={`nav-${item.name.toLowerCase()}`}
-                  className={`relative flex h-full items-center px-2.5 text-[15px] font-bold uppercase tracking-[0.14em] transition-colors duration-150 ${
+                  className={`relative flex h-full items-center px-2.5 text-[15px] font-medium transition-colors duration-150 ${
                     active
                       ? 'text-neutral-100'
                       : 'text-neutral-400 hover:text-neutral-100'
                   }`}
                 >
                   {item.name}
-                  {/* The active marker: a lime rule sitting ON the header's
+                  {/* The active marker: a blue rule sitting ON the header's
                       hairline, the width of the label. */}
                   {active && (
                     <span
@@ -349,17 +339,24 @@ export function Layout({ children }: LayoutProps) {
             </Link>
           </div>
 
-          <button
-            onClick={() => setDrawer(d => (d === 'open' ? 'closing' : 'open'))}
-            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={mobileOpen}
-            className='-mr-1 p-1 text-brand-600 min-[1100px]:hidden'
-          >
-            <LineIcon
-              svg={mobileOpen ? closeIcon : menuIcon}
-              className='block h-7 w-7'
-            />
-          </button>
+          {/* One toggle for every width: last on a desktop, beside the menu
+              button on a phone. */}
+          <div className='flex flex-shrink-0 items-center gap-2'>
+            <ThemeToggle />
+            <button
+              onClick={() =>
+                setDrawer(d => (d === 'open' ? 'closing' : 'open'))
+              }
+              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileOpen}
+              className='-mr-1.5 flex h-11 w-11 items-center justify-center text-neutral-100 min-[1100px]:hidden'
+            >
+              <LineIcon
+                svg={mobileOpen ? closeIcon : menuIcon}
+                className='block h-7 w-7'
+              />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -388,7 +385,11 @@ export function Layout({ children }: LayoutProps) {
         </>
       )}
 
-      <main className='shell flex-1 pb-20 pt-8 sm:pt-10 lg:pt-14'>
+      <main
+        id='main'
+        tabIndex={-1}
+        className='shell flex-1 pb-20 pt-8 focus:outline-none sm:pt-10 xl:pt-14'
+      >
         {children}
       </main>
 
@@ -433,7 +434,7 @@ function FamilyMenu() {
         aria-expanded={open}
         aria-controls='family-menu'
         onClick={() => setOpen(o => !o)}
-        className='flex h-full items-center gap-2 px-2.5 text-[15px] font-bold uppercase tracking-[0.14em] text-neutral-400 transition-colors hover:text-neutral-100'
+        className='flex h-full items-center gap-2 px-2.5 text-[15px] font-medium text-neutral-400 transition-colors hover:text-neutral-100'
       >
         Calimero
         <span
@@ -453,17 +454,17 @@ function FamilyMenu() {
               href={item.href}
               target='_blank'
               rel='noreferrer'
-              className='flex items-start gap-3.5 p-3 transition-colors hover:bg-brand-600/[0.08]'
+              className='flex items-start gap-3.5 rounded-lg p-3 transition-colors hover:bg-brand-600/[0.08]'
             >
               <LineIcon
                 svg={item.icon}
                 className='mt-0.5 h-7 w-7 flex-shrink-0 text-brand-600'
               />
               <span className='flex flex-col gap-1'>
-                <span className='text-[16px] font-bold uppercase tracking-[0.15em] text-neutral-100'>
+                <span className='text-[16px] font-semibold text-neutral-100'>
                   {item.text}
                 </span>
-                <span className='text-[16px] font-light leading-snug text-neutral-500'>
+                <span className='text-[15px] leading-snug text-neutral-500'>
                   {item.desc}
                 </span>
               </span>
@@ -478,34 +479,20 @@ function FamilyMenu() {
 /** calimero.network's footer: the badge and a line, link columns, a bar. */
 function SiteFooter() {
   return (
-    <footer className='relative mt-auto overflow-hidden border-t border-line bg-ink/[0.015]'>
+    <footer className='relative mt-auto overflow-hidden border-t border-line bg-[var(--surface-2)]'>
       <div className='shell flex flex-col gap-16 pt-16 lg:pt-24'>
         <div className='grid gap-12 xl:grid-cols-[238px_1fr] xl:gap-16'>
           <div>
-            <img
-              src={badgeVertical}
-              alt='Calimero'
-              width={238}
-              height={110}
-              className='hidden h-auto w-[200px] xl:block'
-              style={{ filter: 'var(--logo-filter)' }}
-            />
-            <img
-              src={badgeHorizontal}
-              alt='Calimero'
-              width={476}
-              height={55}
-              className='h-auto w-[280px] max-w-full xl:hidden'
-              style={{ filter: 'var(--logo-filter)' }}
-            />
-            <p className='mt-6 max-w-[34ch] text-[17px] font-light leading-relaxed text-neutral-500'>
-              Signed apps for Calimero — the open-source protocol for sovereign
-              apps.{' '}
+            <CalimeroLogo className='h-[34px]' />
+            <p className='mt-5 max-w-[36ch] text-[16px] leading-relaxed text-neutral-400'>
+              The confidential compute platform. This is its app registry:
+              signed apps, checked here and again by the node that installs
+              them.{' '}
               <a
                 href='https://calimero.network'
                 target='_blank'
                 rel='noreferrer'
-                className='text-brand-600 hover:text-brand-500'
+                className='text-brand-600 underline-offset-4 hover:text-brand-500 hover:underline'
               >
                 calimero.network
               </a>
@@ -514,16 +501,14 @@ function SiteFooter() {
           <div className='grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6'>
             {FOOTER_LINKS.map(group => (
               <div key={group.heading}>
-                <h2 className='text-[15px] font-bold uppercase tracking-[0.24em] text-neutral-100'>
-                  {group.heading}
-                </h2>
+                <h2 className='eyebrow !text-neutral-500'>{group.heading}</h2>
                 <ul className='mt-5 flex flex-col gap-0.5'>
                   {group.items.map(item => (
                     <li key={item.label}>
                       {'to' in item ? (
                         <Link
                           to={item.to!}
-                          className='block py-1.5 text-[16px] font-light text-neutral-500 transition-opacity hover:opacity-60'
+                          className='block py-1.5 text-[16px] text-neutral-400 transition-colors hover:text-neutral-100'
                         >
                           {item.label}
                         </Link>
@@ -532,7 +517,7 @@ function SiteFooter() {
                           href={item.href}
                           target='_blank'
                           rel='noreferrer'
-                          className='block py-1.5 text-[16px] font-light text-neutral-500 transition-opacity hover:opacity-60'
+                          className='block py-1.5 text-[16px] text-neutral-400 transition-colors hover:text-neutral-100'
                         >
                           {item.label}
                         </a>
@@ -543,9 +528,7 @@ function SiteFooter() {
               </div>
             ))}
             <div>
-              <h2 className='text-[15px] font-bold uppercase tracking-[0.24em] text-neutral-100'>
-                Connect with us
-              </h2>
+              <h2 className='eyebrow !text-neutral-500'>Connect with us</h2>
               <ul className='mt-5 flex gap-4'>
                 {SOCIAL.map(s => (
                   <li key={s.label}>
@@ -554,9 +537,9 @@ function SiteFooter() {
                       target='_blank'
                       rel='noreferrer'
                       aria-label={s.label}
-                      className='block h-9 w-9 text-neutral-500 transition-opacity hover:opacity-60'
+                      className='flex h-11 w-11 items-center justify-center text-neutral-400 transition-colors hover:text-neutral-100'
                     >
-                      <LineIcon svg={s.icon} className='block h-full w-full' />
+                      <LineIcon svg={s.icon} className='block h-8 w-8' />
                     </a>
                   </li>
                 ))}
@@ -564,9 +547,9 @@ function SiteFooter() {
             </div>
           </div>
         </div>
-        <div className='flex flex-col gap-4 border-t border-line py-8 text-[12px] uppercase tracking-[0.23em] lg:flex-row lg:items-center lg:justify-between'>
-          <p className='text-neutral-300'>
-            © {new Date().getFullYear()} Calimero Network. All rights reserved.
+        <div className='flex flex-col gap-4 border-t border-line py-8 text-[14px] lg:flex-row lg:items-center lg:justify-between'>
+          <p className='text-neutral-500'>
+            © {new Date().getFullYear()} Calimero Limited. All rights reserved.
           </p>
           <ul className='flex flex-wrap items-center gap-x-4 gap-y-2 text-neutral-500'>
             <li>
@@ -574,7 +557,7 @@ function SiteFooter() {
                 href='https://calimero.network/terms'
                 target='_blank'
                 rel='noreferrer'
-                className='hover:text-neutral-300'
+                className='hover:text-neutral-100'
               >
                 Terms and conditions
               </a>
@@ -588,7 +571,7 @@ function SiteFooter() {
                 href='https://calimero.network/privacy-policy'
                 target='_blank'
                 rel='noreferrer'
-                className='hover:text-neutral-300'
+                className='hover:text-neutral-100'
               >
                 Privacy policy
               </a>

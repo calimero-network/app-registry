@@ -47,35 +47,30 @@ export default {
           950: 'rgb(var(--warn-950-rgb) / <alpha-value>)',
         },
         brand: {
-          900: '#2D381B',
-          800: '#8AA200',
-          700: '#73B30C',
-          // ⚠️ `brand-600` is used as TEXT in ~60 places. The bright lime is
-          // legible on a dark ground and fails badly on white, so in light
-          // mode it resolves to a deep green instead. The raw lime is still
-          // available as `brand-accent` for backgrounds and fills, which are
-          // fine in both themes.
+          // The brand blue (brand book v1.5). Literal hexes are FILLS and
+          // tints, the same in both themes; 600 and 500 are accent TEXT and
+          // follow the theme (#2462D4 on paper, Azure #4D9BFF on graphite).
+          900: '#17233A',
+          800: '#2B4C8C',
+          700: '#2B6BE4',
+          // ⚠️ `brand-600` is used as TEXT in ~60 places, so it resolves per
+          // theme through a custom property. Do not use it as a solid fill;
+          // that is `brand-accent`.
           600: 'rgb(var(--accent-text-rgb) / <alpha-value>)',
           500: 'rgb(var(--accent-text-hover-rgb) / <alpha-value>)',
-          400: '#c9ff73',
-          300: '#d6ff99',
-          100: '#ECFC91',
-          // ── THE ONE GREEN FOR FILLS, IDENTICAL IN BOTH THEMES ──
+          400: '#7AB5FF',
+          300: '#A9CBFF',
+          100: '#E1EAFB',
+          // ── THE ONE BLUE FOR FILLS, IDENTICAL IN BOTH THEMES ──
           //
-          // A solid control must not change colour with the theme, and these
-          // are the tokens that guarantee it: literal hex, no custom property,
-          // so there is nowhere for a light-mode override to reach them.
+          // A solid control must not change colour with the theme: literal
+          // hex, no custom property. White text on it is 4.9:1, so every
+          // solid control is `bg-brand-accent text-white`.
           //
           // ⚠️ DO NOT REACH FOR `brand-600` TO FILL SOMETHING. It is the
-          // accent TEXT token and it flips (lime on a dark ground, a deep
-          // green on paper). `bg-brand-600 text-black` therefore rendered a
-          // lime button with black text in dark mode and a DEEP GREEN button
-          // with black text in light mode — 1.3:1, the "ugly as hell" mud on
-          // Create organization and the org member buttons. Every solid
-          // control now uses `bg-brand-accent text-black`, which measures
-          // 15.94:1 on either theme because both of its colours are fixed.
-          accent: '#A5FF11',
-          'accent-hover': '#B8FF4A',
+          // accent TEXT token and it flips with the theme.
+          accent: '#2B6BE4',
+          'accent-hover': '#2760CD',
         },
         // The neutral used with an opacity modifier for FILLS: `bg-white/[0.04]`
         // is invisible on a white page, so those became `bg-ink/[0.04]`, which
@@ -95,45 +90,47 @@ export default {
         line: 'var(--line)',
         'line-strong': 'var(--line-strong)',
         background: {
-          primary: '#0a0a0a',
-          secondary: '#0a0a0a',
-          tertiary: '#111111',
+          primary: 'var(--bg)',
+          secondary: 'var(--bg)',
+          tertiary: 'var(--surface-2)',
         },
         surface: {
-          DEFAULT: '#111111',
-          2: '#161616',
+          DEFAULT: 'var(--surface)',
+          2: 'var(--surface-2)',
         },
         semantic: {
-          success: '#3fb950',
-          warning: '#d29922',
-          error: '#f85149',
-          info: '#3b82f6',
+          success: 'var(--success)',
+          warning: 'var(--warning)',
+          error: 'var(--error)',
+          info: 'rgb(var(--accent-text-rgb))',
         },
       },
       fontFamily: {
-        // Power Grotesk everywhere, as on calimero.network. `display` is kept
-        // as a name so its call sites resolve, and is the same face.
-        sans: ['Power Grotesk', 'arial', 'helvetica', 'sans-serif'],
-        display: ['Power Grotesk', 'arial', 'helvetica', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+        // Brand book v1.5: Inter Tight for text, Power Grotesk for h1 and h2
+        // only (index.css sets those), JetBrains Mono for labels and code.
+        // `display` is the headline face, for the rare call site that needs
+        // it on something that is not an h1 or h2.
+        sans: ['Inter Tight', 'system-ui', 'arial', 'sans-serif'],
+        display: ['Power Grotesk', 'Inter Tight', 'arial', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
       },
-      // Square, like everything on calimero.network. Every named radius is 0;
-      // `full` stays round for the few things that are circles by nature (a
-      // spinner, a status dot, a blurred light).
+      // Brand book v1.5: 8px on controls and cards, 14px on large panels,
+      // `full` for pills, dots and spinners.
       borderRadius: {
         none: '0',
-        xs: '0',
-        sm: '0',
-        DEFAULT: '0',
-        md: '0',
-        lg: '0',
-        xl: '0',
-        '2xl': '0',
-        '3xl': '0',
-        '4xl': '0',
+        xs: '4px',
+        sm: '6px',
+        DEFAULT: '8px',
+        md: '8px',
+        lg: '8px',
+        xl: '8px',
+        '2xl': '14px',
+        '3xl': '14px',
+        '4xl': '14px',
       },
       fontSize: {
-        '2xs': ['0.65rem', { lineHeight: '1rem' }],
+        // No text below 12px (brand book v1.5, accessibility).
+        '2xs': ['0.75rem', { lineHeight: '1rem' }],
       },
       animation: {
         'fade-in': 'fadeIn 0.5s ease-out both',
@@ -185,8 +182,8 @@ export default {
           '100%': { opacity: '1', transform: 'scale(1)' },
         },
         glowPulse: {
-          '0%, 100%': { boxShadow: '0 0 20px rgba(165, 255, 17, 0.1)' },
-          '50%': { boxShadow: '0 0 40px rgba(165, 255, 17, 0.2)' },
+          '0%, 100%': { boxShadow: '0 0 20px rgba(43, 107, 228, 0.1)' },
+          '50%': { boxShadow: '0 0 40px rgba(43, 107, 228, 0.2)' },
         },
         float: {
           '0%, 100%': { transform: 'translateY(0)' },

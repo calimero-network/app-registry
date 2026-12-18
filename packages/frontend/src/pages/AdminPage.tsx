@@ -76,9 +76,9 @@ export default function AdminPage() {
         <div>
           <p className='eyebrow mb-3'>Moderation</p>
           <h1 className='text-xl font-semibold text-neutral-100'>
-            Admin Panel
+            Admin panel
           </h1>
-          <p className='text-[14px] text-neutral-500 font-light'>
+          <p className='text-[14px] text-neutral-500 font-normal'>
             Direct registry management
           </p>
         </div>
