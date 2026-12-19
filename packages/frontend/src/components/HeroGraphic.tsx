@@ -51,7 +51,7 @@ const THREAD = [
   { who: 'ana', text: 'anyone got the canvas fix?', mine: false, t: 0.685 },
   { who: 'you', text: 'pushed it — 0.0.4 is signed', mine: true, t: 0.745 },
   { who: 'ana', text: 'installing now', mine: false, t: 0.8 },
-  { who: 'you', text: 'syncs straight to your node 🎉', mine: true, t: 0.855 },
+  { who: 'you', text: 'and your node checks it again ✓', mine: true, t: 0.855 },
 ];
 
 export function HeroGraphic() {

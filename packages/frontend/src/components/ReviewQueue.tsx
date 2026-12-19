@@ -203,7 +203,7 @@ function ReviewCard({
       </div>
 
       {item.metadata.description && (
-        <p className='mb-3 text-[14.5px] font-light leading-relaxed text-neutral-400'>
+        <p className='mb-3 text-[14.5px] font-normal leading-relaxed text-neutral-400'>
           {String(item.metadata.description)}
         </p>
       )}

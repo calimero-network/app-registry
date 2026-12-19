@@ -136,8 +136,9 @@ export default function ExplorePage() {
       <header className='border-b border-line pb-6'>
         <p className='eyebrow mb-3'>The catalogue</p>
         <h1 className='text-xl font-semibold text-neutral-100'>Explore</h1>
-        <p className='mt-3 text-[17px] font-light text-neutral-400'>
-          Every application published to the registry.
+        <p className='mt-3 max-w-[65ch] text-[17px] font-normal text-neutral-400'>
+          Every application published to the registry: signed by its developer,
+          checked on upload, and checked again by the node that installs it.
         </p>
       </header>
 
@@ -164,7 +165,7 @@ export default function ExplorePage() {
                 onClick={() => setCategory(c.id)}
                 aria-pressed={active}
                 data-testid={`category-${c.id}`}
-                className={`border px-3.5 py-2 text-[13px] font-bold uppercase tracking-[0.14em] transition-colors duration-150 ${
+                className={`inline-flex min-h-[44px] items-center rounded-full border px-4 text-[14px] font-medium transition-colors duration-150 ${
                   active
                     ? 'border-brand-600 bg-brand-600/10 text-brand-600'
                     : 'border-line-strong text-neutral-400 hover:border-brand-600 hover:text-brand-600'
@@ -187,7 +188,7 @@ export default function ExplorePage() {
             }}
             aria-pressed={includeUnverified}
             data-testid='toggle-unverified'
-            className={`border px-3.5 py-2 text-[13px] font-bold uppercase tracking-[0.14em] transition-colors duration-150 ${
+            className={`inline-flex min-h-[44px] items-center rounded-full border px-4 text-[14px] font-medium transition-colors duration-150 ${
               includeUnverified
                 ? 'border-brand-600 bg-brand-600/10 text-brand-600'
                 : 'border-line-strong text-neutral-400 hover:border-brand-600 hover:text-brand-600'
@@ -200,7 +201,7 @@ export default function ExplorePage() {
             <button
               onClick={clearAll}
               data-testid='clear-filters'
-              className='inline-flex items-center gap-1 px-2 py-2 text-[13px] font-bold uppercase tracking-[0.14em] text-neutral-500 transition-colors hover:text-neutral-300'
+              className='inline-flex min-h-[44px] items-center gap-1 px-2 text-[14px] font-medium text-neutral-500 transition-colors hover:text-neutral-100'
             >
               <X className='h-3 w-3' aria-hidden='true' />
               Clear
@@ -229,7 +230,7 @@ export default function ExplorePage() {
           {Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
-              className='flex animate-pulse gap-4 border border-line p-4'
+              className='flex animate-pulse gap-4 rounded-lg border border-line p-4'
             >
               <div className='h-14 w-14 flex-shrink-0 rounded-xl bg-ink/[0.06]' />
               <div className='flex-1 space-y-2 pt-1'>

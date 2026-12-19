@@ -127,7 +127,7 @@ export default function EditPackagePage() {
       </div>
 
       <form onSubmit={handleSubmit} className='card p-5 space-y-4'>
-        <p className='text-[15px] text-neutral-400 font-light'>
+        <p className='text-[15px] text-neutral-400 font-normal'>
           Change name, description, author, or links. After saving, you will
           download <code className='text-brand-600'>manifest.json</code>. Sign
           it with meroctl app sign and run the CLI to publish the update.
@@ -202,7 +202,9 @@ export default function EditPackagePage() {
             <Download className='w-4 h-4 text-green-500' />
             manifest.json downloaded
           </p>
-          <p className='text-[14px] text-neutral-400 font-light'>Next steps:</p>
+          <p className='text-[14px] text-neutral-400 font-normal'>
+            Next steps:
+          </p>
           <ol className='list-decimal list-inside space-y-2 text-[14px] text-neutral-300 font-mono bg-ink/[0.03] rounded-lg p-4'>
             <li>Sign the file with meroctl:</li>
           </ol>

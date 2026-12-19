@@ -37,7 +37,7 @@ const HERO_TOKENS = [
   '--hero-on-accent',
 ] as const;
 
-describe("the hero graphic's greens", () => {
+describe("the hero graphic's accents", () => {
   it('never reaches for the raw --accent', () => {
     const offenders = readFileSync(HERO, 'utf8')
       .split('\n')
@@ -48,38 +48,41 @@ describe("the hero graphic's greens", () => {
     expect(
       offenders,
       'Use --hero-accent for a solid fill and --hero-accent-soft for a ' +
-        'translucent one or for type. --accent is the lime in BOTH themes, ' +
-        'which is what made the washes and the channel name vanish on paper.'
+        'translucent one or for type. --accent is the solid fill in BOTH themes, ' +
+        'which is too strong for the washes and the wrong ink for type.'
     ).toEqual([]);
   });
 
   it('defines every hero token in both themes', () => {
     const css = readFileSync(CSS, 'utf8');
-    // The light block is an override of the dark base; a token declared only
-    // in the base silently keeps its dark value on paper, which is exactly
-    // the failure mode being fixed.
-    const light = css.slice(css.indexOf(":root[data-theme='light']"));
-    const dark = css.slice(0, css.indexOf(":root[data-theme='light']"));
+    // The dark block is an override of the light base (brand book v1.5:
+    // light is the default); a token declared only in the base silently
+    // keeps its light value on graphite.
+    const dark = css.slice(css.indexOf(":root[data-theme='dark']"));
+    const light = css.slice(0, css.indexOf(":root[data-theme='dark']"));
 
     for (const token of HERO_TOKENS) {
-      expect(dark, `${token} missing from the dark base`).toContain(
+      expect(light, `${token} missing from the light base`).toContain(
         `${token}:`
       );
-      expect(light, `${token} missing from the light override`).toContain(
+      expect(dark, `${token} missing from the dark override`).toContain(
         `${token}:`
       );
     }
   });
 
-  it('keeps dark mode on exactly the values it already had', () => {
-    // The point of the split is that it is invisible in dark mode: `soft` IS
-    // the lime there and `on-accent` IS the dark rail. If either drifts, this
-    // stops being a light-mode fix.
+  it('draws in the brand blue, with white ink on the fill', () => {
+    // Brand book v1.5: #2B6BE4 is the fill in both themes and takes white
+    // text (4.9:1); blue as type is #2462D4 on paper and Azure on graphite.
     const css = readFileSync(CSS, 'utf8');
-    const dark = css.slice(0, css.indexOf(":root[data-theme='light']"));
+    const dark = css.slice(css.indexOf(":root[data-theme='dark']"));
+    const light = css.slice(0, css.indexOf(":root[data-theme='dark']"));
 
-    expect(dark).toMatch(/--hero-accent:\s*#a5ff11/i);
-    expect(dark).toMatch(/--hero-accent-soft:\s*#a5ff11/i);
-    expect(dark).toMatch(/--hero-on-accent:\s*#0d1117/i);
+    expect(light).toMatch(/--hero-accent:\s*#2b6be4/i);
+    expect(light).toMatch(/--hero-accent-soft:\s*#2462d4/i);
+    expect(light).toMatch(/--hero-on-accent:\s*#ffffff/i);
+    expect(dark).toMatch(/--hero-accent:\s*#2b6be4/i);
+    expect(dark).toMatch(/--hero-accent-soft:\s*#4d9bff/i);
+    expect(dark).toMatch(/--hero-on-accent:\s*#ffffff/i);
   });
 });

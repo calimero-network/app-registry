@@ -65,8 +65,9 @@ export default function DevelopersPage() {
       <div className='animate-fade-in'>
         <p className='eyebrow mb-3'>Publishers</p>
         <h1 className='text-xl font-semibold text-neutral-100'>Developers</h1>
-        <p className='mt-1 text-[15px] text-neutral-500 font-light'>
-          Browse developers and their published applications
+        <p className='mt-3 max-w-[65ch] text-[17px] text-neutral-400 font-normal'>
+          The publishers behind the apps in the registry, and what each of them
+          has signed.
         </p>
       </div>
 
@@ -131,7 +132,7 @@ function DeveloperCard({
                 <BadgeCheck className='h-3.5 w-3.5 flex-shrink-0 text-emerald-400' />
               )}
             </h3>
-            <p className='text-[12.5px] text-neutral-500 font-light'>
+            <p className='text-[12.5px] text-neutral-500 font-normal'>
               Latest: {developer.latestApp}
             </p>
           </div>

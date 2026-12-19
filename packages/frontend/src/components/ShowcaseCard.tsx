@@ -40,7 +40,7 @@ export function ShowcaseCard({ app }: { app: AppSummary }) {
     <Link
       to={`/apps/${encodeURIComponent(app.id)}`}
       data-testid='showcase-card'
-      className='group flex flex-col overflow-hidden border border-line bg-[var(--surface)] transition-colors duration-150 hover:border-brand-600/50'
+      className='group flex flex-col overflow-hidden rounded-lg border border-line bg-[var(--surface)] transition-colors duration-150 hover:border-brand-600/50'
     >
       <div className='relative h-48 overflow-hidden border-b border-line bg-ink/[0.03]'>
         {shot ? (
@@ -71,7 +71,7 @@ export function ShowcaseCard({ app }: { app: AppSummary }) {
         </h3>
         {app.description && (
           <p
-            className='text-[14.5px] font-light leading-relaxed text-neutral-400'
+            className='text-[14.5px] font-normal leading-relaxed text-neutral-400'
             style={{
               display: '-webkit-box',
               WebkitLineClamp: 2,

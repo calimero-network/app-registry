@@ -1,22 +1,28 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
-
 @import 'tailwindcss';
 
 /* Tailwind v4 reads the v3-style theme/keyframes config from here. */
 @config '../tailwind.config.js';
 
 /* ---------------------------------------------------------------------------
- * Power Grotesk, the calimero.network face.
+ * Type, as the Calimero brand book v1.5 sets it for the web.
  *
- * Self-hosted from /public/fonts, the same five files and the same paths the
- * landing and Calimero Cloud load. Only the weights the landing ships: 200,
- * 300, 400, 700 and 950, so a `font-medium` (500) resolves to 400 and a
- * `font-semibold` (600) to 700 — the landing's own two-weight rhythm.
+ * Power Grotesk for h1 and h2 only (Heavy for h1, Bold for h2), Inter Tight
+ * for everything else, JetBrains Mono for the small blue labels, step numbers
+ * and code. All three are self-hosted from /public/fonts: the same files
+ * calimero.network loads. Power Grotesk is licensed for Calimero's own sites;
+ * Inter Tight and JetBrains Mono are open fonts (OFL).
  * ------------------------------------------------------------------------- */
 @font-face {
   font-family: 'Power Grotesk';
   src: url('/fonts/powerGrotesk/PowerGrotesk-Black.woff2') format('woff2');
   font-weight: 950;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Power Grotesk';
+  src: url('/fonts/powerGrotesk/PowerGrotesk-Heavy.woff2') format('woff2');
+  font-weight: 900;
   font-display: swap;
 }
 
@@ -29,222 +35,216 @@
 
 @font-face {
   font-family: 'Power Grotesk';
+  src: url('/fonts/powerGrotesk/PowerGrotesk-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Power Grotesk';
   src: url('/fonts/powerGrotesk/PowerGrotesk-Regular.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Power Grotesk';
-  src: url('/fonts/powerGrotesk/PowerGrotesk-Light.woff2') format('woff2');
-  font-weight: 300;
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 100 900;
   font-display: swap;
+  src: url('/fonts/interTight/InterTight-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
-  font-family: 'Power Grotesk';
-  src: url('/fonts/powerGrotesk/PowerGrotesk-UltraLight.woff2') format('woff2');
-  font-weight: 200;
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 100 900;
   font-display: swap;
+  src: url('/fonts/interTight/InterTight-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/jetbrainsMono/JetBrainsMono-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/jetbrainsMono/JetBrainsMono-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
 }
 
 @layer base {
-  /* ── Dark (default): the calimero.network palette ──
-     A charcoal ground (#131215), two surfaces a step above it (#1a191c,
-     #211f23), #282828 hairlines, near-white ink (#fcfcfc), a #8e8e8e
-     secondary and the brand lime with DARK ink on it. The same numbers the
-     landing and the Cloud console use.
+  /* ── Light (the default): brand book v1.5 ──
+     Paper ground #F6F6F2, a #ECECE6 surface, white cards, #D8D8D0 lines,
+     #131215 ink, #3D3D38 body, #6A6A64 muted, and the brand blue: #2B6BE4 as
+     a fill with white text on it, #2462D4 as small text.
 
      Channel triplets, not hex: tailwind.config.js resolves the neutral scale
      and the accent through these, so an opacity modifier
      (`text-neutral-400/60`) still works — that is impossible against a
      `#hex` held in a custom property. The scale is a TEXT ladder (100 is the
-     most prominent ink) with 900/950 doubling as the two grounds. */
+     most prominent ink): 100 ink, 400 body, 500 and 600 muted (both kept at
+     4.5:1 or better, since both are used as text), 700 and 800 lines, and
+     900/950 the surface and the card. */
   :root {
-    --n-950-rgb: 19 18 21;
-    --n-900-rgb: 26 25 28;
-    --n-800-rgb: 40 40 40;
-    --n-700-rgb: 64 64 64;
-    --n-600-rgb: 112 112 112;
-    --n-500-rgb: 142 142 142;
-    --n-400-rgb: 184 184 184;
-    --n-300-rgb: 212 212 212;
-    --n-200-rgb: 234 234 234;
-    --n-100-rgb: 252 252 252;
-    --ink-rgb: 252 252 252;
-    /* Separators: the landing's border-low-contrast and border-mid-contrast.
-       Opaque, so a line reads the same over the ground and over a card. */
-    --line: #282828;
-    --line-strong: #404040;
-    --accent-text-rgb: 165 255 17;
-    --accent-text-hover-rgb: 184 255 74;
-    /* ── WARNING AMBER ──
-       Every warning is written with Tailwind's stock amber steps
-       (`text-amber-400` on `bg-amber-950/20`), which resolve through these so
-       they flip with the theme. Roles: 300/400/500 are INK, 800/900 hairline
-       borders, 900/950 the low-alpha wash. Dark values are the sRGB of
-       Tailwind's own ambers; the light block inverts the ink steps. */
-    --warn-300-rgb: 255 210 48;
-    --warn-400-rgb: 255 185 0;
-    --warn-500-rgb: 254 154 0;
-    --warn-800-rgb: 151 60 0;
-    --warn-900-rgb: 123 51 6;
-    --warn-950-rgb: 70 25 1;
-    /* The page ground and the chrome (header, drawer). One colour, as on
-       calimero.network: the header is set apart by a hairline, not a tint. */
-    --app-bg: #131215;
-    --app-rail: #131215;
-    /* The wordmark asset is white; dark mode shows it as it is. */
-    --logo-filter: none;
-    /* The hero panel: a charcoal surface lit by a faint lime bloom, the
-       landing's `layer-blur` rather than a coloured wash. */
-    --hero-wash: linear-gradient(160deg, #1d1c20 0%, #18171a 55%, #151417 100%);
-    --hero-glow: radial-gradient(
-      closest-side,
-      rgba(165, 255, 17, 0.12),
-      transparent
-    );
-    --hero-glow-2: radial-gradient(
-      closest-side,
-      rgba(109, 234, 173, 0.1),
-      transparent
-    );
-
-    --color-brand-600: #a5ff11;
-    --color-brand-100: #ecfc91;
-    --bg: #131215;
-    --surface: #1a191c;
-    --surface-2: #211f23;
-    /* One token for one concept: `.card`/`.input` borders and every utility
-       separator are the same line. */
-    --border: var(--line);
-    --text: #fcfcfc;
-    --text-muted: #8e8e8e;
-    --accent: #a5ff11;
-    --accent-glow: rgba(165, 255, 17, 0.35);
-    --accent-dim: rgba(165, 255, 17, 0.08);
-    /* ── THE HERO LAPTOP'S THREE GREENS ──
-       Split by role, not by theme: `--hero-accent` is a solid fill (lime in
-       both), `--hero-accent-soft` anything translucent or set as type,
-       `--hero-on-accent` ink drawn on a fill. In dark mode `soft` IS the lime
-       and `on-accent` the laptop's near-black, which src/test pins. */
-    --hero-accent: #a5ff11;
-    --hero-accent-soft: #a5ff11;
-    --hero-on-accent: #0d1117;
-    --success: #5fd68a;
-    --warning: #f5b942;
-    --error: #ff6b6b;
-    --shadow-card: none;
-    /* The landing's button hover: a lime bloom, not a lift. */
-    --shadow-button: 0 0 20px 0 rgba(165, 255, 17, 0.45);
-    /* The focus ring. The raw lime in dark mode; the accent ink on paper. */
-    --focus-ring: rgba(165, 255, 17, 0.6);
-    --focus-halo: rgba(165, 255, 17, 0.12);
-    /* The page's vertical column lines (the landing's grid-line). */
-    --grid-line: rgba(252, 252, 252, 0.035);
-    /* Square. The landing has no rounded surface anywhere. */
-    --radius: 0;
-    --radius-sm: 0;
-    --radius-lg: 0;
-    --font-sans: 'Power Grotesk', arial, helvetica, sans-serif;
-    --font-mono:
-      'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo,
-      monospace;
-    /* Letter-spacing for the all-caps roles, from the landing's type scale. */
-    --tracking-eyebrow: 0.28em;
-    --tracking-label: 0.16em;
-    --tracking-button: 0.15em;
-    --zoom: 1;
-    --vh: 1vh;
-  }
-
-  /* ── Light (opt-in) ──
-     The landing's charcoal and paper swapped, as Calimero Cloud does it: an
-     off-white ground (#f5f5f0), white cards, #dcdcd4 lines, charcoal ink.
-
-     ⚠️ The neutral scale is INVERTED, not merely lightened: `text-neutral-100`
-     means "the most prominent text" everywhere, so on paper it is the darkest
-     ink. 500 is the secondary body colour of the whole app (100+ uses) and
-     takes #6b6b70 (5:1) rather than the landing's #8e8e8e (2.9:1).
-
-     ⚠️ The accent flips too. #a5ff11 on white is ~1.2:1 as TEXT, so accent
-     type becomes #487800 — measured at 4.5:1+ against the header by
-     e2e/registry.spec.ts, do not walk it closer to the lime. The raw lime
-     stays for fills (`brand-accent`), where the ink on it is dark. */
-  :root[data-theme='light'] {
     --n-950-rgb: 255 255 255;
-    --n-900-rgb: 250 250 247;
-    --n-800-rgb: 235 235 228;
-    --n-700-rgb: 200 200 194;
-    --n-600-rgb: 138 138 134;
-    --n-500-rgb: 102 102 106;
-    --n-400-rgb: 64 64 64;
+    --n-900-rgb: 236 236 230;
+    --n-800-rgb: 216 216 208;
+    --n-700-rgb: 190 190 182;
+    --n-600-rgb: 106 106 100;
+    --n-500-rgb: 106 106 100;
+    --n-400-rgb: 61 61 56;
     --n-300-rgb: 45 44 48;
     --n-200-rgb: 30 29 33;
     --n-100-rgb: 19 18 21;
     --ink-rgb: 19 18 21;
-    --line: #dcdcd4;
-    --line-strong: #b9b9b0;
-    --accent-text-rgb: 72 120 0;
-    --accent-text-hover-rgb: 56 94 0;
-    /* Ink steps darkest-to-lightest (the mirror of dark mode); the wash steps
-       stay bright because they are only ever drawn at 10-50% alpha. */
+    /* Separators. `--line-strong` outlines controls (inputs, the outline
+       button, the theme toggle) and is held at 3:1 against the ground. */
+    --line: #d8d8d0;
+    --line-strong: #8a8a83;
+    /* Blue as TEXT: #2462D4 is 5.3:1 on the paper ground. */
+    --accent-text-rgb: 36 98 212;
+    --accent-text-hover-rgb: 27 79 180;
+    /* ── WARNING AMBER ──
+       Every warning is written with Tailwind's stock amber steps
+       (`text-amber-400` on `bg-amber-950/20`), which resolve through these so
+       they flip with the theme. Roles: 300/400/500 are INK, 800/900 hairline
+       borders, 900/950 the low-alpha wash. */
     --warn-300-rgb: 124 74 2;
     --warn-400-rgb: 138 75 0;
     --warn-500-rgb: 154 91 0;
     --warn-800-rgb: 217 119 6;
     --warn-900-rgb: 224 148 0;
     --warn-950-rgb: 240 180 41;
-    --app-bg: #f5f5f0;
-    --app-rail: #f5f5f0;
-    /* The white wordmark flattened to near-black ink. */
-    --logo-filter: brightness(0) invert(0.08);
-    --hero-wash: linear-gradient(160deg, #ffffff 0%, #fbfbf8 55%, #f6f6f1 100%);
-    --hero-glow: radial-gradient(
-      closest-side,
-      rgba(72, 120, 0, 0.1),
-      transparent
-    );
-    --hero-glow-2: radial-gradient(
-      closest-side,
-      rgba(42, 132, 119, 0.08),
-      transparent
-    );
+    /* The page ground and the chrome (header, drawer). One colour: the
+       header is set apart by a hairline, not a tint. */
+    --app-bg: #f6f6f2;
+    --app-rail: #f6f6f2;
+    /* The wordmark asset is black on paper. */
+    --logo-filter: none;
+    /* The hero panel: a plain card. No glow, no gradient. */
+    --hero-wash: #ffffff;
 
-    --bg: #f5f5f0;
+    --bg: #f6f6f2;
+    /* `--surface` is the CARD (white) and `--surface-2` the brand surface,
+       because every call site uses `--surface` as a card fill. */
     --surface: #ffffff;
-    --surface-2: #ebebe4;
+    --surface-2: #ecece6;
     --border: var(--line);
     --text: #131215;
-    --text-muted: #5e5e5e;
-    --accent: #a5ff11;
-    --accent-glow: rgba(72, 120, 0, 0.4);
-    --accent-dim: rgba(72, 120, 0, 0.08);
-    --hero-accent: #a5ff11;
-    --hero-accent-soft: #487800;
-    --hero-on-accent: #0d1117;
-    --success: #1b7a3a;
+    --text-body: #3d3d38;
+    --text-muted: #6a6a64;
+    /* The blue fill: white text on it is 4.9:1. */
+    --accent: #2b6be4;
+    --accent-hover: #2760cd;
+    --accent-tint: #e1eafb;
+    --accent-dim: rgba(43, 107, 228, 0.08);
+    /* ── THE HERO LAPTOP'S THREE ACCENTS ──
+       Split by role: `--hero-accent` is a solid fill, `--hero-accent-soft`
+       anything translucent or set as type, `--hero-on-accent` ink drawn on
+       a fill (white on the blue). src/test pins the roles. */
+    --hero-accent: #2b6be4;
+    --hero-accent-soft: #2462d4;
+    --hero-on-accent: #ffffff;
+    --success: #17633f;
+    --success-bg: rgba(46, 158, 106, 0.14);
     --warning: #8a5a00;
-    --error: #c62828;
+    --error: #b42318;
     --shadow-card: none;
-    /* A lime bloom on white reads as a smudge; a hard ink offset reads as
-       the landing's line-art instead. */
-    --shadow-button: 3px 3px 0 0 #131215;
-    --focus-ring: rgba(72, 120, 0, 0.7);
-    --focus-halo: rgba(72, 120, 0, 0.14);
-    --grid-line: rgba(19, 18, 21, 0.05);
+    --focus-ring: #2462d4;
+    --radius: 8px;
+    --radius-sm: 8px;
+    --radius-lg: 14px;
+    --font-headline: 'Power Grotesk', 'Inter Tight', arial, sans-serif;
+    --font-sans: 'Inter Tight', system-ui, arial, sans-serif;
+    --font-mono:
+      'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --zoom: 1;
+    --vh: 1vh;
+    color-scheme: light;
+  }
+
+  /* ── Dark (opt-in, from the toggle) ──
+     Graphite ground #131215, a #1C1B1F surface, #242328 cards, #3A393E lines,
+     near-white ink, #B2B2B2 body, #8E8E8E muted. Blue text becomes Azure
+     #4D9BFF; the blue FILL stays #2B6BE4 with white text on it. */
+  :root[data-theme='dark'] {
+    --n-950-rgb: 19 18 21;
+    --n-900-rgb: 28 27 31;
+    --n-800-rgb: 44 43 48;
+    --n-700-rgb: 58 57 62;
+    --n-600-rgb: 142 142 142;
+    --n-500-rgb: 142 142 142;
+    --n-400-rgb: 178 178 178;
+    --n-300-rgb: 212 212 212;
+    --n-200-rgb: 234 234 234;
+    --n-100-rgb: 252 252 252;
+    --ink-rgb: 252 252 252;
+    --line: #3a393e;
+    --line-strong: #6a696f;
+    --accent-text-rgb: 77 155 255;
+    --accent-text-hover-rgb: 122 181 255;
+    --warn-300-rgb: 255 210 48;
+    --warn-400-rgb: 255 185 0;
+    --warn-500-rgb: 254 154 0;
+    --warn-800-rgb: 151 60 0;
+    --warn-900-rgb: 123 51 6;
+    --warn-950-rgb: 70 25 1;
+    --app-bg: #131215;
+    --app-rail: #131215;
+    /* The black wordmark turned to white ink. */
+    --logo-filter: brightness(0) invert(0.99);
+    --hero-wash: #1c1b1f;
+
+    --bg: #131215;
+    --surface: #242328;
+    --surface-2: #1c1b1f;
+    --border: var(--line);
+    --text: #fcfcfc;
+    --text-body: #b2b2b2;
+    --text-muted: #8e8e8e;
+    --accent: #2b6be4;
+    --accent-hover: #2760cd;
+    --accent-tint: #17233a;
+    --accent-dim: rgba(77, 155, 255, 0.1);
+    --hero-accent: #2b6be4;
+    --hero-accent-soft: #4d9bff;
+    --hero-on-accent: #ffffff;
+    --success: #5fd39b;
+    --success-bg: rgba(46, 158, 106, 0.18);
+    --warning: #f5b942;
+    --error: #ff6b6b;
+    --focus-ring: #4d9bff;
+    color-scheme: dark;
   }
 
   html {
     font-family: var(--font-sans);
-    color-scheme: dark;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
-  }
-
-  :root[data-theme='light'] {
-    color-scheme: light;
   }
 
   /* v3's preflight set this; v4 leaves buttons at the browser default. */
@@ -261,19 +261,36 @@
   body {
     background: var(--bg);
     color: var(--text);
-    line-height: 1.55;
-    /* The landing sets its copy with a hair of positive tracking; an app UI
-       is denser, so half of it. */
-    letter-spacing: 0.015em;
+    font-size: 16px;
+    line-height: 1.5;
     margin: 0;
     padding: 0;
+  }
+
+  /* Power Grotesk for h1 and h2 only: Heavy for h1, Bold for h2. */
+  h1,
+  h2 {
+    font-family: var(--font-headline);
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-weight: 900;
+  }
+
+  h2 {
+    font-weight: 700;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   code,
   pre,
   kbd,
-  .font-mono {
-    letter-spacing: 0;
+  samp {
+    font-family: var(--font-mono);
   }
 
   #root {
@@ -283,18 +300,18 @@
   }
 
   ::selection {
-    background-color: var(--accent);
-    color: #131215;
+    background-color: rgb(var(--accent-text-rgb) / 0.25);
   }
 
+  /* Focus: a 2px blue-text ring with an offset, on everything. */
   :focus-visible {
-    outline: 2px solid rgb(var(--accent-text-rgb));
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 
   ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
   }
 
   ::-webkit-scrollbar-track {
@@ -302,24 +319,40 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: rgb(var(--ink-rgb) / 0.12);
-    border-radius: 0;
+    background: rgb(var(--ink-rgb) / 0.16);
+    border-radius: 999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: rgb(var(--ink-rgb) / 0.22);
+    background: rgb(var(--ink-rgb) / 0.28);
   }
 }
 
 @layer components {
-  /* A surface a step above the ground, one hairline around it, square. No
-     blur and no shadow: the landing is flat, and a card is told apart by its
-     line, which brightens on hover. */
+  /* Skip link: hidden until focused, then the first thing on the page. */
+  .skip-link {
+    position: absolute;
+    left: 16px;
+    top: -100px;
+    z-index: 100;
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .skip-link:focus {
+    top: 12px;
+  }
+
+  /* A card: white on paper, one 1px line, 8px corners, no shadow. The line
+     darkens on hover. */
   .card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 0;
-    box-shadow: var(--shadow-card);
+    border-radius: var(--radius);
+    box-shadow: none;
     transition:
       border-color 0.2s ease,
       background-color 0.2s ease;
@@ -329,29 +362,27 @@
     border-color: var(--line-strong);
   }
 
-  /* A floating menu. The landing's nav panel: the ground colour, one line,
-     and a deep soft shadow that is the only depth in the design. */
+  /* A floating menu: a card with a soft shadow, the one place depth helps
+     (it sits over the page). */
   .menu-panel {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 0;
-    box-shadow: 0 24px 48px rgb(0 0 0 / 0.5);
+    border-radius: var(--radius);
+    box-shadow: 0 12px 32px rgb(19 18 21 / 0.12);
   }
 
-  :root[data-theme='light'] .menu-panel {
-    box-shadow:
-      0 16px 40px rgb(19 18 21 / 0.12),
-      0 2px 6px rgb(19 18 21 / 0.06);
+  :root[data-theme='dark'] .menu-panel {
+    box-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
   }
 
   .input {
-    @apply flex h-10 w-full px-3 py-2 text-[14px]
+    @apply flex h-11 w-full px-3 py-2 text-[15px]
            placeholder:text-neutral-500
            focus-visible:outline-hidden
            disabled:cursor-not-allowed disabled:opacity-50;
     background: var(--surface);
     border: 1px solid var(--line-strong);
-    border-radius: 0;
+    border-radius: var(--radius);
     color: var(--text);
     transition:
       border-color 0.2s ease,
@@ -359,13 +390,13 @@
   }
 
   .input:focus-visible {
-    border-color: rgb(var(--accent-text-rgb));
-    box-shadow: 0 0 0 1px rgb(var(--accent-text-rgb));
+    border-color: var(--focus-ring);
+    box-shadow: 0 0 0 1px var(--focus-ring);
   }
 
   .nav-link {
-    @apply inline-flex items-center px-3 py-1.5 text-[13px] font-bold uppercase transition-all duration-200;
-    letter-spacing: var(--tracking-label);
+    @apply inline-flex items-center px-3 py-1.5 text-[15px] font-medium transition-colors duration-200;
+    border-radius: var(--radius);
   }
 
   .nav-link-active {
@@ -374,95 +405,108 @@
   }
 
   .nav-link-inactive {
-    @apply text-neutral-400 hover:text-neutral-200;
+    @apply text-neutral-400 hover:text-neutral-100;
   }
 
   .nav-link-inactive:hover {
     background: rgb(var(--ink-rgb) / 0.04);
   }
 
-  /* A tag: square, a hairline, small tracked capitals — the landing's
-     label-s. The colour classes at each call site still apply on top. */
+  /* A tag: a small rounded chip in sentence case. The colour classes at each
+     call site still apply on top. */
   .pill {
-    @apply inline-flex items-center px-2 py-0.5 text-[11px] font-bold uppercase;
-    border-radius: 0;
-    letter-spacing: 0.12em;
+    @apply inline-flex items-center px-2.5 py-0.5 text-[12px] font-medium;
+    border-radius: 999px;
+    letter-spacing: 0;
+    text-transform: none;
   }
 
-  /* The landing's eyebrow / label-s: all caps, widely tracked, secondary. */
+  /* A small label over a group of controls: mono, uppercase, muted. */
   .section-heading {
-    @apply text-[12px] font-bold uppercase text-neutral-500;
-    letter-spacing: var(--tracking-label);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgb(var(--n-500-rgb));
   }
 
+  /* The brand book's one label style: mono, 13px, +0.06em, uppercase, blue. */
   .eyebrow {
-    @apply text-[13px] font-normal uppercase text-brand-600;
-    letter-spacing: var(--tracking-eyebrow);
-  }
-
-  /* ── Buttons: square, all caps, tracked; lime with dark ink ── */
-  /* `.btn-cta` is the header's compact primary (Publish): the same button,
-     a size down, under its own name so the page's `.btn-primary` stays the
-     one a spec can find on a page. */
-  .btn-primary,
-  .btn-cta {
-    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap px-6 py-3 text-[13px] font-bold uppercase transition-all duration-300;
-    letter-spacing: var(--tracking-button);
-    border: 1px solid transparent;
-    border-radius: 0;
-    background: #a5ff11;
-    /* Stays dark in both themes: the lime is bright either way. */
-    color: #131215;
-  }
-
-  .btn-cta {
-    padding: 0.625rem 1.25rem;
-  }
-
-  .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap px-6 py-3 text-[13px] font-bold uppercase transition-all duration-300;
-    letter-spacing: var(--tracking-button);
-    border-radius: 0;
-    background: transparent;
-    border: 1px solid rgb(var(--accent-text-rgb));
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: rgb(var(--accent-text-rgb));
   }
 
+  /* ── Buttons ──
+     One primary per view: the blue fill, white text. The secondary is an
+     outline that leads somewhere different. Sentence case, Inter Tight 600,
+     8px corners, at least 44px tall. `.btn-cta` is the header's Publish,
+     under its own name so the page's `.btn-primary` stays the one a spec
+     can find on a page. */
+  .btn-primary,
+  .btn-cta,
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap px-5 text-[15px] font-semibold transition-colors duration-150;
+    min-height: 44px;
+    border-radius: var(--radius);
+    font-family: var(--font-sans);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .btn-primary {
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  .btn-primary:hover {
+    border-color: var(--accent-hover);
+    background: var(--accent-hover);
+  }
+
+  /* The header's Publish: an outline in blue text, so the page's own
+     `.btn-primary` stays the one blue fill in view. */
+  .btn-cta {
+    padding-inline: 1rem;
+    border: 1px solid rgb(var(--accent-text-rgb));
+    background: transparent;
+    color: rgb(var(--accent-text-rgb));
+  }
+
+  .btn-cta:hover {
+    background: var(--accent-dim);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+  }
+
   .btn-secondary:hover {
-    background: #a5ff11;
-    border-color: #a5ff11;
-    color: #131215;
+    border-color: rgb(var(--n-100-rgb));
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .btn-primary:hover,
-    .btn-cta:hover,
-    .btn-secondary:hover {
-      box-shadow: var(--shadow-button);
-    }
-  }
-
+  /* Was a gradient; the brand book allows one blue phrase, in plain blue. */
   .gradient-text {
-    background: linear-gradient(
-      135deg,
-      rgb(var(--n-100-rgb)) 0%,
-      rgb(var(--accent-text-rgb)) 55%,
-      rgb(var(--accent-text-hover-rgb)) 100%
-    );
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: rgb(var(--accent-text-rgb));
   }
 
   /* ── The page grid ──
-     calimero.network's center-grid as a container: a 1280px content column
-     on a wide screen, and the landing's fixed margins below it — 64px under
-     1320, 32px under 1024, 16px on a phone. */
+     A 1280px content column on a wide screen, 32px margins under 1024px and
+     the brand book's 16px gutter on a phone. */
   .shell {
     width: 100%;
-    max-width: calc(1280px + 2 * 64px);
+    max-width: calc(1280px + 2 * 48px);
     margin-inline: auto;
-    padding-inline: 64px;
+    padding-inline: 48px;
   }
 
   @media (width < 1024px) {
@@ -476,123 +520,36 @@
       padding-inline: 16px;
     }
   }
-
-  @media (width > 1536px) {
-    .shell {
-      max-width: clamp(
-        calc(1280px + 2 * 64px),
-        calc(1280px + 2 * 64px + (100vw - 1536px) * 0.8333),
-        calc(1600px + 2 * 64px)
-      );
-    }
-  }
 }
 
 /* ---------------------------------------------------------------------------
  * The rules below are deliberately UNLAYERED. Tailwind v4 emits its utilities
  * inside `@layer utilities`, and unlayered CSS beats every layer — so these
  * are the few places the design overrides what individual call sites say
- * (a page's `text-2xl font-semibold` h1 still comes out as the landing's
- * uppercase black heading) without editing each page.
+ * without editing each page.
  * ------------------------------------------------------------------------- */
 
-/*
- * 80% on desktop, as calimero.network renders. Viewport units resolve before
- * zoom, so anything sized to the screen uses 125vh under it (see Layout).
- */
-@media (width >= 1100px) {
-  :root {
-    --zoom: 0.8;
-    --vh: calc(0.8vh / var(--zoom));
-  }
-}
-
-@media (width >= 1920px) {
-  :root {
-    --zoom: 1;
-  }
-}
-
-@media (width >= 2560px) {
-  :root {
-    --zoom: 1.3333;
-  }
-}
-
-@media (width >= 3200px) {
-  :root {
-    --zoom: 1.6667;
-  }
-}
-
-@media (width >= 3840px) {
-  :root {
-    --zoom: 2;
-  }
-}
-
-@media (width >= 4480px) {
-  :root {
-    --zoom: 2.3333;
-  }
-}
-
-@media (width >= 5120px) {
-  :root {
-    --zoom: 2.6667;
-  }
-}
-
-@supports (zoom: calc(100vw / 1920px)) {
-  @media (width > 1536px) {
-    :root {
-      --zoom: calc(100vw / 1920px);
-    }
-  }
-}
-
-html {
-  zoom: var(--zoom);
-}
-
-/* Page titles: the landing's h1 — uppercase, weight 950, tight. */
+/* Page titles: the brand book's h1 — Power Grotesk Heavy, sentence case. */
 main h1 {
-  font-weight: 950;
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
+  font-family: var(--font-headline);
+  font-weight: 900;
+  text-transform: none;
+  letter-spacing: -0.01em;
   line-height: 1.05;
   overflow-wrap: anywhere;
 }
 
-/* And the landing's size, whatever the page asked for — except the home
-   hero, which sets its own larger scale. */
+/* The h1 ladder (56px on a desktop) for every page title except the home
+   hero, which sets its own. */
 main h1:not(.hero-title) {
-  font-size: clamp(1.875rem, 1.4rem + 1.6vw, 3rem);
+  font-size: clamp(2.25rem, 1.6rem + 2vw, 3.5rem);
 }
 
-/* The page's vertical column lines, behind everything (Layout renders them). */
-.grid-lines {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-
-.grid-lines > .shell {
-  display: flex;
-  justify-content: space-between;
-  height: 100%;
-}
-
-.grid-lines i {
-  width: 1px;
-  background: var(--grid-line);
-}
-
-@media (width < 1024px) {
-  .grid-lines i:nth-child(even) {
-    display: none;
-  }
+/* Section titles keep Power Grotesk Bold in sentence case, whatever the call
+   site's utilities say. */
+main h2 {
+  text-transform: none;
+  letter-spacing: -0.005em;
 }
 
 /* Line icons from the landing's set, inlined so they take currentColor. */
@@ -603,15 +560,9 @@ main h1:not(.hero-title) {
 }
 
 @layer utilities {
+  /* Was a gradient; now the one blue of the brand. */
   .text-gradient-brand {
-    background: linear-gradient(
-      135deg,
-      rgb(var(--accent-text-rgb)) 0%,
-      rgb(var(--accent-text-hover-rgb)) 100%
-    );
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: rgb(var(--accent-text-rgb));
   }
 }
 
@@ -652,27 +603,6 @@ html {
  * or paint. The second lamp runs on a different period so the two never come
  * back into phase and the panel does not visibly pulse.
  */
-@keyframes hero-lamp {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.12);
-  }
-}
-
-.hero-lamp {
-  animation: hero-lamp 14s ease-in-out infinite;
-  will-change: opacity, transform;
-}
-
-.hero-lamp-b {
-  animation-duration: 19s;
-  animation-delay: -6s;
-}
 
 /*
  * The laptop's entrance.
@@ -970,19 +900,19 @@ html {
   min-height: calc(100vh / var(--zoom));
 }
 
-/* The landing's 404 drawing: lime line-art, its white fills following the
-   ink so it reads on paper too. */
+/* The 404 drawing: line-art in the blue, its white fills following the ink
+   so it reads in both themes. */
 .not-found-art svg {
   display: block;
   width: 100%;
   height: auto;
 }
 
-:root[data-theme='light'] .not-found-art [fill='#A5FF11'] {
+.not-found-art [fill='#A5FF11'] {
   fill: rgb(var(--accent-text-rgb));
 }
 
-:root[data-theme='light'] .not-found-art [stroke='#A5FF11'] {
+.not-found-art [stroke='#A5FF11'] {
   stroke: rgb(var(--accent-text-rgb));
 }
 
@@ -994,4 +924,21 @@ html {
 main h1 .font-mono {
   text-transform: none;
   font-weight: 500;
+}
+
+/* The logo in the colour for the theme (RegistryMark's CalimeroLogo). */
+.logo-on-dark {
+  display: none;
+}
+
+.logo-on-light {
+  display: block;
+}
+
+:root[data-theme='dark'] .logo-on-dark {
+  display: block;
+}
+
+:root[data-theme='dark'] .logo-on-light {
+  display: none;
 }

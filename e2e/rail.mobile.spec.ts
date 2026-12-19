@@ -132,13 +132,15 @@ test('the drawer wears the same lockup as the bar it opens from', async ({
   // 18px compact mark for the rail's 22px one — the logo grew as it slid in,
   // over the header it was covering.
   await page.goto('/');
-  const bar = page.locator('header [data-testid="registry-mark"] img');
+  // Two logos per lockup (black for paper, white for graphite); CSS shows the
+  // one for the theme, so measure the visible one.
+  const bar = page.locator('header [data-testid="registry-mark"] img:visible');
   await expect(bar).toBeVisible();
   const barBox = (await bar.boundingBox())!;
 
   await page.getByRole('button', { name: 'Open menu' }).click();
   const inDrawer = page.locator(
-    '[data-testid="sidebar-drawer"] [data-testid="registry-mark"] img'
+    '[data-testid="sidebar-drawer"] [data-testid="registry-mark"] img:visible'
   );
   await expect(inDrawer).toBeVisible();
   // ⚠️ AFTER THE SLIDE, NOT DURING IT. `toBeVisible` is satisfied by an

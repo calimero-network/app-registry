@@ -23,7 +23,7 @@ export default function MyPackagesPage() {
         <h1 className='text-xl font-semibold text-neutral-100 mb-2'>
           My packages
         </h1>
-        <p className='text-[15px] text-neutral-400 font-light'>
+        <p className='text-[15px] text-neutral-400 font-normal'>
           Signed in as{' '}
           {user?.username
             ? `@${user.username}`
@@ -42,7 +42,7 @@ export default function MyPackagesPage() {
             Upload a new package
           </h2>
         </div>
-        <p className='text-[15px] text-neutral-400 font-light mb-4'>
+        <p className='text-[15px] text-neutral-400 font-normal mb-4'>
           Upload your application from the frontend. New packages are published
           with your username as the public author so they appear here.
         </p>
@@ -61,18 +61,18 @@ export default function MyPackagesPage() {
         {!username?.trim() && !email?.trim() ? (
           <div className='card p-8 text-center'>
             <Package className='h-8 w-8 text-neutral-600 mx-auto mb-4' />
-            <p className='text-[15px] text-neutral-400 font-light'>
+            <p className='text-[15px] text-neutral-400 font-normal'>
               Sign in to see packages you authored. Set{' '}
               <code className='text-brand-600'>metadata.author</code> to your
               username when publishing so they appear here.
             </p>
           </div>
         ) : isLoading ? (
-          <p className='text-[15px] text-neutral-500 font-light'>Loading…</p>
+          <p className='text-[15px] text-neutral-500 font-normal'>Loading…</p>
         ) : packages.length === 0 ? (
           <div className='card p-8 text-center'>
             <Package className='h-8 w-8 text-neutral-600 mx-auto mb-4' />
-            <p className='text-[15px] text-neutral-400 font-light'>
+            <p className='text-[15px] text-neutral-400 font-normal'>
               No packages yet. Publish a bundle with{' '}
               <code className='text-brand-600'>author</code> set to your
               username ({username ? `@${username}` : email}) to see them here.

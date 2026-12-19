@@ -20,7 +20,7 @@ export default function NotFoundPage() {
       <h1 className='mt-3 text-lg font-medium text-neutral-100'>
         Page not found
       </h1>
-      <p className='mt-4 max-w-[44ch] text-[17px] font-light leading-relaxed text-neutral-400'>
+      <p className='mt-4 max-w-[44ch] text-[17px] font-normal leading-relaxed text-neutral-400'>
         The page you&apos;re looking for doesn&apos;t exist or has been moved.
       </p>
 

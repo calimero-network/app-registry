@@ -41,7 +41,7 @@ export function AppCard({
       data-testid='app-card'
       data-package={app.package_name}
       className={cn(
-        'group flex gap-4 border border-line bg-[var(--surface)]',
+        'group flex gap-4 rounded-lg border border-line bg-[var(--surface)]',
         'transition-colors duration-150 hover:border-brand-600/50',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/60',
         large ? 'p-5' : 'p-3.5'
@@ -77,7 +77,7 @@ export function AppCard({
 
         {app.description && (
           <p
-            className='mt-1 text-[14.5px] font-light leading-relaxed text-neutral-400'
+            className='mt-1 text-[14.5px] font-normal leading-relaxed text-neutral-400'
             style={{
               display: '-webkit-box',
               WebkitLineClamp: large ? 2 : 1,
@@ -120,7 +120,7 @@ export function AppCard({
         </div>
 
         {category && (
-          <span className='mt-3 inline-block border border-line-strong px-2 py-1 text-[11.5px] font-bold uppercase leading-none tracking-[0.15em] text-neutral-400'>
+          <span className='mt-3 inline-block rounded-full border border-line px-2.5 py-1 text-[12px] font-medium leading-none text-neutral-400'>
             {category}
           </span>
         )}

@@ -1,18 +1,39 @@
-import wordmark from '@/assets/brand/calimero-wordmark.svg';
+import logoBlack from '@/assets/brand/calimero-logo-black.svg';
+import logoWhite from '@/assets/brand/calimero-logo-white.svg';
 
 /**
- * The Calimero wordmark with the product named beside it — the lockup
- * calimero.network's family uses for its products (Cloud's header reads
- * "calimero | CLOUD"): the Calimero mark stays the Calimero mark, and the
- * product is a subordinate label behind a hairline, set as a lime eyebrow.
+ * The Calimero logo, in the colour for the current theme.
  *
- * Mechanics worth knowing:
- *
- *  - The wordmark is the landing's own asset, drawn white, loaded as an
- *    <img>. In light mode `--logo-filter` flattens it to near-black ink.
- *  - The label is TEXT, not part of the SVG, so it can take the accent-text
- *    token: the lime on charcoal, a deep green on paper (the lime itself is
- *    ~1.2:1 on white). e2e/registry.spec.ts measures it against the header.
+ * The brand book ships the logo twice, black for paper and white for
+ * graphite; both are rendered and CSS shows the one that matches
+ * `data-theme` (`.logo-on-light` / `.logo-on-dark` in index.css), so a theme
+ * switch never waits on an image request.
+ */
+export function CalimeroLogo({ className }: { className?: string }) {
+  return (
+    <>
+      <img
+        src={logoBlack}
+        alt='Calimero'
+        width={1270}
+        height={395}
+        className={`logo-on-light w-auto ${className ?? ''}`}
+      />
+      <img
+        src={logoWhite}
+        alt='Calimero'
+        width={1270}
+        height={395}
+        className={`logo-on-dark w-auto ${className ?? ''}`}
+      />
+    </>
+  );
+}
+
+/**
+ * The Calimero logo with the product named beside it, behind a hairline: the
+ * lockup the Calimero family uses for its products. The label is text in
+ * sentence case, the brand book's Inter Tight.
  */
 export function RegistryMark({
   variant = 'full',
@@ -25,22 +46,15 @@ export function RegistryMark({
 
   return (
     <span
-      className={`inline-flex items-center ${compact ? 'gap-2.5' : 'gap-2.5 min-[1100px]:gap-3'} ${className ?? ''}`}
+      className={`inline-flex items-center gap-3 ${className ?? ''}`}
       data-testid='registry-mark'
     >
-      <img
-        src={wordmark}
-        alt='Calimero'
-        width={180}
-        height={32}
-        className={`${compact ? 'h-[22px]' : 'h-[22px] min-[1100px]:h-[28px]'} block w-auto`}
-        style={{ filter: 'var(--logo-filter)' }}
+      <CalimeroLogo
+        className={compact ? 'h-[26px]' : 'h-[26px] min-[1100px]:h-[30px]'}
       />
       <span
-        className={`border-l border-line-strong font-normal uppercase leading-none whitespace-nowrap text-brand-600 ${
-          compact
-            ? 'py-1 pl-2.5 text-[12.5px] tracking-[0.22em]'
-            : 'py-1 pl-2.5 text-[12.5px] tracking-[0.22em] lg:py-1.5 lg:pl-3.5 lg:text-[16px] lg:tracking-[0.28em]'
+        className={`border-l border-line-strong pl-3 font-medium leading-none whitespace-nowrap text-neutral-100 ${
+          compact ? 'py-1 text-[15px]' : 'py-1 text-[15px] lg:text-[16px]'
         }`}
       >
         App Registry
