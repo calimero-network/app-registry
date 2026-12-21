@@ -63,7 +63,9 @@ It is the crate's `[package] version`, or `--app-version`. A version inherited f
 
 ## Signing keys
 
-Every bundle carries an Ed25519 signature over its manifest.
+Every bundle carries an Ed25519 signature over its manifest and, beside it, a post-quantum hybrid signature (`signature.hybrid`, `ed25519+ml-dsa-65`) made from the same key file; the registry requires both (`403 hybrid_signature_required` without the hybrid one).
+`meroctl app sign` and `app pack` from core 1.0.0-rc.41 on (and mero-js from a seed) always add it; a bundle signed by an older `meroctl` is re-signed with `meroctl app sign --key <file>` before it is published.
+Versions published before this requirement stay listed and downloadable, but a core 1.0.0-rc.41 or later node refuses to install them, so publish a new, re-signed version.
 There are two kinds of key and the choice decides whether the bundle can leave your machine.
 
 | Signing method                   | What it means                                                                                                                                                                                      |
@@ -434,6 +436,8 @@ The staging object is deleted after the push.
 | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | Manifest carries a valid Ed25519 signature                                                                        | `400 invalid_signature`                        |
 | Signature block is present at all                                                                                 | `400 missing_signature`                        |
+| Manifest carries `signature.hybrid`, whoever signs it                                                             | `403 hybrid_signature_required`                |
+| `signature.hybrid` verifies (both halves; its Ed25519 half is `signature.publicKey`)                              | `400 invalid_signature`                        |
 | Not signed with the well-known development key                                                                    | `400 dev_signing_key`                          |
 | Signing key matches the package's signer. A key in `owners[]` is accepted too, but **do not use it**&nbsp;[^1]    | `403 not_owner`                                |
 | `package` and `appVersion` are present                                                                            | `400 invalid_manifest`                         |
@@ -482,6 +486,9 @@ The same flow is available from the app page in the web UI, which hands you the 
 The signing key is not the one that published the package.
 Compare `meroctl app signer id your-key.json` against the package's `signerId` from `GET /api/bundles?package=<package>`.
 There is no way to transfer a package to a new key: a different key is a different application.
+
+**`403 hybrid_signature_required`**
+The manifest carries only an Ed25519 signature: it was signed by a `meroctl` older than core 1.0.0-rc.41. Re-sign it with `meroctl app sign manifest.json --key my-key.json` (or pack again) from 1.0.0-rc.41 or later, which adds `signature.hybrid` from the same key file; the signer, and so the `ApplicationId`, stays the same.
 
 **`400 dev_signing_key`**
 The bundle was packed without `--key` (or signed with `app sign --dev`), so it carries the development key everyone has. Pack again with `--key`.

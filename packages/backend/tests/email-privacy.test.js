@@ -79,6 +79,8 @@ jest.mock('../src/lib/blob-store', () => ({
 // The push handler verifies signatures via api/lib/verify; stub it so the test
 // exercises author handling rather than crypto.
 jest.mock('../../../api/lib/verify', () => ({
+  hybridSignatureRefusal: jest.requireActual('../../../api/lib/verify')
+    .hybridSignatureRefusal,
   verifyManifest: jest.fn().mockResolvedValue(undefined),
   getPublicKeyFromManifest: jest.fn().mockReturnValue('mock-pubkey'),
   isAllowedOwner: jest.fn().mockReturnValue(true),

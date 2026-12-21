@@ -212,3 +212,37 @@ describe('PATCH a version stored with signerId', () => {
     expect(r.json.mock.calls[0][0].message).toMatch(/signerId/);
   });
 });
+
+// https://calimero-network.github.io/core/protocol/applications/#hybrid-publisher-signatures
+describe('PATCH a version published Ed25519-only, before core 1.0.0-rc.41', () => {
+  beforeEach(async () => {
+    const original = await signManifest(base(b64u(keys.publicKey)), keys, {
+      hybrid: false,
+    });
+    store({
+      ...original,
+      metadata: { ...original.metadata, _ownerEmail: AUTHOR.email },
+    });
+  });
+
+  test('an edit signed by Ed25519 alone is refused', async () => {
+    const edit = await signManifest(
+      {
+        ...base(b64u(keys.publicKey)),
+        metadata: { ...base(b64u(keys.publicKey)).metadata, description: 'X' },
+      },
+      keys,
+      { hybrid: false }
+    );
+    const r = await patch(edit);
+    expect(r.status).toHaveBeenCalledWith(403);
+    expect(r.json.mock.calls[0][0].error).toBe('hybrid_signature_required');
+    expect(saved().metadata.description).toBe('The current description.');
+  });
+
+  test('an edit signed hybrid is accepted', async () => {
+    const r = await patch(await signedEdit(keys));
+    expect(r.status).toHaveBeenCalledWith(200);
+    expect(saved().signature.hybrid.algorithm).toBe('ed25519+ml-dsa-65');
+  });
+});

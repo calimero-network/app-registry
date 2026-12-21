@@ -1,6 +1,7 @@
 /**
- * Publishes through the real push handler with a real Ed25519 signature; every
- * other push test mocks verifyManifest, so this is the one that proves it.
+ * Publishes through the real push handler with a real signature (Ed25519 and
+ * the hybrid `ed25519+ml-dsa-65` one); every other push test mocks
+ * verifyManifest, so this is the one that proves it.
  */
 
 const store = new Map();
@@ -47,7 +48,11 @@ jest.mock('../src/lib/blob-store', () => ({
 
 const pushHandler = require('../../../api/bundles/push');
 const listHandler = require('../../../api/bundles/index');
-const { generateKeypair, signBundle } = require('./helpers/ed25519-helper');
+const {
+  generateKeypair,
+  signBundle,
+  signManifest,
+} = require('./helpers/ed25519-helper');
 const { TEST_ICON } = require('./helpers/publishable');
 const { seedProfile } = require('./helpers/profile');
 
@@ -159,5 +164,55 @@ describe('publishing with a real signature', () => {
     const taken = await push(await signBundle(manifest('1.2.0'), intruder));
     expect(taken.statusCode).toBe(403);
     expect(taken.body.error).toBe('not_owner');
+  });
+});
+
+// https://calimero-network.github.io/core/protocol/applications/#hybrid-publisher-signatures
+describe('a release signed by Ed25519 alone', () => {
+  const ed25519Only = (appVersion, keys) =>
+    signBundle(manifest(appVersion), keys, { hybrid: false });
+
+  test('is refused for a new package, and nothing is stored', async () => {
+    const pushed = await push(await ed25519Only('1.0.0', owner));
+    expect(pushed.statusCode).toBe(403);
+    expect(pushed.body.error).toBe('hybrid_signature_required');
+    expect(pushed.body.message).toMatch(/meroctl app sign/);
+    expect(store.has(`bundle:${PKG}/1.0.0`)).toBe(false);
+  });
+
+  test('is refused whoever signs it, the package owner included', async () => {
+    expect(
+      (await push(await signBundle(manifest('1.0.0'), owner))).statusCode
+    ).toBe(201);
+
+    const next = await push(await ed25519Only('1.1.0', owner));
+    expect(next.statusCode).toBe(403);
+    expect(next.body.error).toBe('hybrid_signature_required');
+    const other = await push(
+      await ed25519Only('1.1.0', await generateKeypair())
+    );
+    expect(other.body.error).toBe('hybrid_signature_required');
+    expect(store.has(`bundle:${PKG}/1.1.0`)).toBe(false);
+
+    // The same release signed hybrid is taken.
+    expect(
+      (await push(await signBundle(manifest('1.1.0'), owner))).statusCode
+    ).toBe(201);
+  });
+
+  test('stored before the cutover, it is still listed', async () => {
+    // Releases published before core 1.0.0-rc.41 carry no hybrid signature;
+    // the registry keeps serving them (nodes refuse to install them).
+    const old = await signManifest(manifest('0.9.0'), owner, { hybrid: false });
+    store.set(`bundle:${PKG}/0.9.0`, JSON.stringify({ json: old }));
+    setFor(`bundle-versions:${PKG}`).add('0.9.0');
+    setFor('bundles:all').add(PKG);
+
+    const listed = await call(listHandler, {
+      method: 'GET',
+      query: { package: PKG },
+    });
+    expect(listed.statusCode).toBe(200);
+    expect(listed.body.map(b => b.appVersion)).toContain('0.9.0');
   });
 });

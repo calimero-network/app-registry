@@ -27,5 +27,10 @@ paths:
           description: Manifest submitted successfully
         '400':
           description: Invalid manifest
+        '403':
+          description: >
+            `hybrid_signature_required`: the manifest carries no hybrid
+            (`ed25519+ml-dsa-65`) signature beside its Ed25519 one; re-sign it
+            with `meroctl app sign` from core 1.0.0-rc.41 or later.
         '409':
           description: Manifest already exists

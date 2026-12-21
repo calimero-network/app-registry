@@ -1,6 +1,8 @@
 /**
- * Signs manifests with the scheme cargo-mero uses, so a test can exercise the
- * real verifier instead of mocking it.
+ * Signs manifests with the scheme `meroctl app sign` uses (Ed25519 plus the
+ * hybrid `ed25519+ml-dsa-65` signature the registry requires), so a test can
+ * exercise the real verifier instead of mocking it. See
+ * https://calimero-network.github.io/core/protocol/applications/#hybrid-publisher-signatures
  */
 
 const crypto = require('crypto');
@@ -12,6 +14,8 @@ const canonicalize = require('canonicalize');
 const multibase = require('multibase');
 
 const ed25519 = () => import('@noble/ed25519');
+const mlDsa65 = async () =>
+  (await import('@noble/post-quantum/ml-dsa.js')).ml_dsa65;
 
 async function generateKeypair() {
   const ed = await ed25519();
@@ -22,11 +26,16 @@ async function generateKeypair() {
 /** Domain tag cargo-mero prefixes to the canonical bytes before hashing. */
 const MANIFEST_SIGNING_DOMAIN = Buffer.from('calimero.bundle.manifest.v1\0');
 
+/** Domain tag of the hybrid signature's payload. */
+const MANIFEST_HYBRID_SIGNING_DOMAIN = Buffer.from(
+  'calimero.bundle.manifest.v2\0'
+);
+
 /**
  * SHA-256 of the domain tag followed by the RFC 8785 form, without `signature`
  * and `_`-prefixed keys.
  */
-function signingPayload(manifest) {
+function signingPayload(manifest, domain = MANIFEST_SIGNING_DOMAIN) {
   const signed = Object.fromEntries(
     Object.entries(manifest).filter(
       ([key]) => key !== 'signature' && !key.startsWith('_')
@@ -34,7 +43,7 @@ function signingPayload(manifest) {
   );
   return crypto
     .createHash('sha256')
-    .update(MANIFEST_SIGNING_DOMAIN)
+    .update(domain)
     .update(canonicalize(signed))
     .digest();
 }
@@ -45,7 +54,34 @@ function didKey(publicKey) {
   return `did:key:${Buffer.from(multibase.encode('base58btc', prefixed))}`;
 }
 
-async function signManifest(manifest, { secretKey, publicKey }) {
+/**
+ * `signature.hybrid` for `unsigned`: the Ed25519 key beside an ML-DSA-65 key
+ * made from the same seed, both halves over the v2 payload.
+ */
+async function hybridSignature(unsigned, { secretKey, publicKey }) {
+  const ed = await ed25519();
+  const mlDsa = (await mlDsa65()).keygen(Uint8Array.from(secretKey));
+  const payload = signingPayload(unsigned, MANIFEST_HYBRID_SIGNING_DOMAIN);
+  const classic = await ed.signAsync(payload, secretKey);
+  const postQuantum = (await mlDsa65()).sign(payload, mlDsa.secretKey);
+  return {
+    algorithm: 'ed25519+ml-dsa-65',
+    publicKey: Buffer.concat([publicKey, mlDsa.publicKey]).toString(
+      'base64url'
+    ),
+    signature: Buffer.concat([classic, postQuantum]).toString('base64url'),
+  };
+}
+
+/**
+ * Signs `manifest` as a current `meroctl` does; `{ hybrid: false }` leaves
+ * out `signature.hybrid`, as a release signed before core 1.0.0-rc.41 is.
+ */
+async function signManifest(
+  manifest,
+  { secretKey, publicKey },
+  { hybrid = true } = {}
+) {
   const ed = await ed25519();
   const unsigned = { signerId: didKey(Buffer.from(publicKey)), ...manifest };
   const signature = await ed.signAsync(signingPayload(unsigned), secretKey);
@@ -55,12 +91,18 @@ async function signManifest(manifest, { secretKey, publicKey }) {
       algorithm: 'ed25519',
       publicKey: Buffer.from(publicKey).toString('base64url'),
       signature: Buffer.from(signature).toString('base64url'),
+      ...(hybrid && {
+        hybrid: await hybridSignature(unsigned, { secretKey, publicKey }),
+      }),
     },
   };
 }
 
-/** Signs a manifest for a fresh wasm and attaches the .mpk as `_binary`. */
-async function signBundle(manifest, keys) {
+/**
+ * Signs a manifest for a fresh wasm and attaches the .mpk as `_binary`;
+ * `options` as signManifest's.
+ */
+async function signBundle(manifest, keys, options) {
   const wasm = crypto.randomBytes(64);
   const signed = await signManifest(
     {
@@ -71,7 +113,8 @@ async function signBundle(manifest, keys) {
         size: wasm.length,
       },
     },
-    keys
+    keys,
+    options
   );
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mpk-helper-'));
   try {
@@ -126,7 +169,9 @@ async function signComputeBundle(manifest, keys) {
 }
 
 module.exports = {
+  MANIFEST_HYBRID_SIGNING_DOMAIN,
   didKey,
+  hybridSignature,
   generateKeypair,
   signManifest,
   signBundle,
