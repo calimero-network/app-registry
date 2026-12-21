@@ -280,8 +280,8 @@ importers:
         specifier: ^3.2.0
         version: 3.2.0
       '@tanstack/react-query':
-        specifier: ^5.104.0
-        version: 5.104.0(react@19.3.1)
+        specifier: ^5.108.8
+        version: 5.108.8(@types/react@19.3.0)(react@19.3.1)
       axios:
         specifier: ^1.22.0
         version: 1.22.0
@@ -3394,16 +3394,21 @@ packages:
       tailwindcss: 4.3.5
     dev: true
 
-  /@tanstack/query-core@5.104.0:
-    resolution: {integrity: sha512-JrC2r/JQlXt7khBSdUpsgxNvybzOg+aITa+ARRMlP2AFo93Y8vIqz077rp+e61mJetSZ0T6AJbwW1JHer1vrPQ==}
+  /@tanstack/query-core@5.108.8:
+    resolution: {integrity: sha512-oApytzRNEEVTo+dA+a0vWyhFyQ5ohCo/4en6mSbm6pAdfB1jt2UAlIndfQXdaIyiup9RC8c5kd7UoRzQqQWUkQ==}
     dev: false
 
-  /@tanstack/react-query@5.104.0(react@19.3.1):
-    resolution: {integrity: sha512-e1TZmDCQnWIfiDVryIHeA6Idj+Lfx1hORLOhXS/l5wcgvtVD4yYqbTDl378sGQKIi2cSgb0TEMC9cKK8GGoJEw==}
+  /@tanstack/react-query@5.108.8(@types/react@19.3.0)(react@19.3.1):
+    resolution: {integrity: sha512-SR6awJE2mGumbo3n2qRa77YNYkMAczyeuDPuHPhnXGZNb5V48zEz2w2i9Lk9vXFwqNU6IAuOnkSGC8ytft5erg==}
     peerDependencies:
+      '@types/react': ^18 || ^19
       react: ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
     dependencies:
-      '@tanstack/query-core': 5.104.0
+      '@tanstack/query-core': 5.108.8
+      '@types/react': 19.3.0
       react: 19.3.1
     dev: false
 
