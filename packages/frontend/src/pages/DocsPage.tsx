@@ -606,11 +606,11 @@ rustup target add wasm32-wasip2`}</CodeBlock>
             <SubHeading>The workflow</SubHeading>
             <P>
               Five steps, start to finish. <Code>app new</Code> puts the app
-              crate in <Code>apps/&lt;template&gt;/logic</Code>; set your own{' '}
+              crate in <Code>apps/kv-store/logic</Code>; set your own{' '}
               <Code>package</Code> in its <Code>Cargo.toml</Code> before you
               publish.
             </P>
-            <CodeBlock>{`meroctl app new my-app && cd my-app          # 1. start from the kv-store template
+            <CodeBlock>{`meroctl app new my-app && cd my-app          # 1. start from the kv-store example
 meroctl app build apps/kv-store/logic        # 2. build the app component
 meroctl local test apps/kv-store/logic       # 3. run the app crate's tests
 meroctl app pack apps/kv-store/logic --key k.json   # 4. build, write + sign manifest, pack .mpk
@@ -620,7 +620,7 @@ meroctl app publish apps/kv-store/logic/dist/<package>-<version>.mpk   # 5. push
               rows={[
                 [
                   'app new',
-                  'Starts a project from a template in calimero-network/apps (default kv-store; --template picks another). The directory must not exist or be empty.',
+                  'Starts a project from the kv-store example in calimero-network/apps. The directory must not exist or be empty.',
                 ],
                 [
                   'app build',
